@@ -1,4 +1,4 @@
-// Design parameters for the SAMPLE product renders in /public/products.
+// Design parameters for the SAMPLE product renders in assets/images/products.
 // Each key must match a product slug in src/data/products.ts.
 // Swap these renders for real product photos when the catalogue is ready.
 

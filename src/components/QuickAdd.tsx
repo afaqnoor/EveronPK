@@ -1,18 +1,46 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import { cart } from "@/lib/cart";
-import { BagIcon } from "./Icons";
+import { CartIcon, CheckIcon } from "./Icons";
 
-export function QuickAdd({ slug, name, disabled }: { slug: string; name: string; disabled?: boolean }) {
+/** Round navy "add to cart" button on product cards; shows a tick for a moment after adding. */
+export function QuickAdd({ slug, name, disabled, className = "" }: { slug: string; name: string; disabled?: boolean; className?: string }) {
+  const [added, setAdded] = useState(false);
+
+  useEffect(() => {
+    if (!added) return;
+    const t = setTimeout(() => setAdded(false), 1800);
+    return () => clearTimeout(t);
+  }, [added]);
+
   if (disabled) return null;
   return (
     <button
       type="button"
-      onClick={() => cart.add(slug)}
+      onClick={() => {
+        cart.add(slug);
+        setAdded(true);
+      }}
       aria-label={`Add ${name} to cart`}
-      className="absolute bottom-3 right-3 z-10 grid h-11 w-11 place-items-center rounded-full bg-white text-ink shadow-md transition-all hover:bg-blue hover:text-white lg:translate-y-2 lg:opacity-0 lg:group-hover:translate-y-0 lg:group-hover:opacity-100 lg:focus-visible:translate-y-0 lg:focus-visible:opacity-100"
+      className={`relative grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full sm:h-10 sm:w-10 text-white shadow-[0_8px_18px_-8px_rgb(10_21_39/0.7)] transition-[background-color,transform] duration-300 ease-out-soft hover:-translate-y-0.5 active:scale-95 ${
+        added ? "bg-wa" : "bg-navy hover:bg-navy-2"
+      } ${className}`}
     >
-      <BagIcon size={20} />
+      <AnimatePresence mode="popLayout" initial={false}>
+        <m.span
+          key={added ? "done" : "add"}
+          className="grid place-items-center"
+          initial={{ y: 14, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          exit={{ y: -14, opacity: 0 }}
+          transition={{ duration: 0.22 }}
+        >
+          {added ? <CheckIcon size={18} /> : <CartIcon size={18} />}
+        </m.span>
+      </AnimatePresence>
     </button>
   );
 }

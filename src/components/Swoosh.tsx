@@ -4,8 +4,8 @@ export function Swoosh({ className = "", id = "sw" }: { className?: string; id?:
     <svg viewBox="16 60 404 130" className={className} aria-hidden="true" focusable="false">
       <defs>
         <linearGradient id={`${id}g`} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#0A33C4" />
-          <stop offset=".5" stopColor="#1F5BFF" />
+          <stop offset="0" stopColor="#8A6424" />
+          <stop offset=".5" stopColor="#C99A4C" />
           <stop offset="1" stopColor="#C9CED6" />
         </linearGradient>
       </defs>

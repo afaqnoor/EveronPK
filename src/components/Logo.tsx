@@ -10,22 +10,23 @@ type Props = {
   href?: string | null;
 };
 
-export function Logo({ tone = "dark", className = "", markClassName = "h-7 sm:h-8", textClassName = "text-[1.35rem] sm:text-2xl", href = "/" }: Props) {
+export function Logo({ tone = "dark", className = "gap-2", markClassName = "h-7 sm:h-8", textClassName = "text-[1.35rem] sm:text-2xl", href = "/" }: Props) {
   const inner = (
-    <span className={`inline-flex items-center gap-2 ${className}`}>
+    <span className={`inline-flex items-center ${className}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/brand/everon-mark.svg" alt="" className={`w-auto ${markClassName}`} width={87} height={40} />
       <span
-        className={`font-display font-extrabold leading-none tracking-[0.04em] ${textClassName} ${tone === "dark" ? "text-ink" : "text-white"}`}
+        className={`font-display font-extrabold leading-none tracking-[0.05em] ${textClassName} ${tone === "dark" ? "text-ink" : "text-white"}`}
       >
         {site.wordmark.main}
-        <span className={tone === "dark" ? "text-blue" : "text-blue-light"}>{site.wordmark.suffix}</span>
+        <span className={tone === "dark" ? "text-gold-dark" : "text-gold-light"}>{site.wordmark.suffix}</span>
       </span>
     </span>
   );
   if (href === null) return inner;
   return (
-    <Link href={href} aria-label={`${site.name} home`} className="inline-flex shrink-0">
+    // The label starts with the visible wordmark (EVERONpk), so voice-control users can say what they see.
+    <Link href={href} aria-label={`${site.name}${site.wordmark.suffix} home`} className="inline-flex shrink-0">
       {inner}
     </Link>
   );

@@ -1,117 +1,55 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
-import { getProduct, type Product } from "@/data/products";
-import { site } from "@/config/site";
+import { useMemo } from "react";
+import { getProduct } from "@/data/products";
+import { track } from "./analytics";
+import { addLine, ensureLine, NO_LINES, parseCartLines, removeLine, setLineQty, summarise, type CartLine } from "./cart-lines";
+import { createLocalStore, useLocalStore } from "./local-store";
 
-export type CartLine = { slug: string; qty: number };
-export type CartItem = CartLine & { product: Product; lineTotal: number };
+export { MAX_QTY, summarise, type CartItem, type CartLine, type CartSummary } from "./cart-lines";
 
-const KEY = "everon-cart-v1";
-const MAX_QTY = 10;
-const EMPTY: CartLine[] = [];
+/** The cart, kept in this browser (see cart-lines.ts for the rules). */
+const store = createLocalStore<CartLine[]>("everon-cart-v1", parseCartLines, NO_LINES);
 
-let lines: CartLine[] = EMPTY;
-let loaded = false;
-let syncing = false;
-const listeners = new Set<() => void>();
-
-function read() {
-  try {
-    const raw = window.localStorage.getItem(KEY);
-    const parsed = raw ? (JSON.parse(raw) as CartLine[]) : [];
-    return parsed.filter((l) => getProduct(l.slug) && Number.isInteger(l.qty) && l.qty > 0);
-  } catch {
-    return EMPTY;
-  }
-}
-
-function load() {
-  if (loaded || typeof window === "undefined") return;
-  loaded = true;
-  lines = read();
-  if (!syncing) {
-    syncing = true;
-    // keep several open tabs in step
-    window.addEventListener("storage", (e) => {
-      if (e.key !== KEY) return;
-      lines = read();
-      emit();
-    });
-  }
-}
-
-/** Fired after an add so the cart drawer can open. */
+/** Fired after an add, so the cart drawer can slide open. */
 export const CART_ADDED_EVENT = "everon:cart-added";
+/** Fired by the header's cart button. */
+export const OPEN_CART_EVENT = "everon:open-cart";
 
-function emit() {
-  listeners.forEach((l) => l());
-}
-
-function save(next: CartLine[]) {
-  lines = next;
-  try {
-    window.localStorage.setItem(KEY, JSON.stringify(next));
-  } catch {
-    /* storage unavailable: cart still works for this visit */
-  }
-  emit();
-}
-
-function subscribe(cb: () => void) {
-  load();
-  listeners.add(cb);
-  return () => listeners.delete(cb);
-}
-
-function snapshot() {
-  load();
-  return lines;
-}
+export const openCart = () => window.dispatchEvent(new Event(OPEN_CART_EVENT));
 
 export const cart = {
+  /** Adds a watch (on top of any already in the cart) and opens the cart drawer. */
   add(slug: string, qty = 1) {
-    load();
-    const existing = lines.find((l) => l.slug === slug);
-    save(
-      existing
-        ? lines.map((l) => (l.slug === slug ? { ...l, qty: Math.min(MAX_QTY, l.qty + qty) } : l))
-        : [...lines, { slug, qty: Math.min(MAX_QTY, qty) }],
-    );
+    const before = store.get();
+    const next = addLine(before, slug, qty);
+    if (next === before) return;
+    store.set(next);
     window.dispatchEvent(new CustomEvent(CART_ADDED_EVENT, { detail: { slug } }));
+    const p = getProduct(slug);
+    const added = (next.find((l) => l.slug === slug)?.qty ?? 0) - (before.find((l) => l.slug === slug)?.qty ?? 0);
+    if (p && added > 0) track("add_to_cart", { value: p.price * added, items: [{ id: p.slug, name: p.name, price: p.price, quantity: added }] });
+  },
+  /** "Buy now": at least `qty` of this watch in the cart, without doubling one already there. */
+  ensure(slug: string, qty = 1) {
+    store.set(ensureLine(store.get(), slug, qty));
   },
   setQty(slug: string, qty: number) {
-    load();
-    if (qty <= 0) return cart.remove(slug);
-    save(lines.map((l) => (l.slug === slug ? { ...l, qty: Math.min(MAX_QTY, qty) } : l)));
+    store.set(setLineQty(store.get(), slug, qty));
   },
   remove(slug: string) {
-    load();
-    save(lines.filter((l) => l.slug !== slug));
+    store.set(removeLine(store.get(), slug));
   },
   clear() {
-    save([]);
+    store.set(NO_LINES);
   },
 };
 
 export function useCartLines() {
-  return useSyncExternalStore(subscribe, snapshot, () => EMPTY);
-}
-
-export function summarise(cartLines: CartLine[]) {
-  const items: CartItem[] = [];
-  for (const l of cartLines) {
-    const product = getProduct(l.slug);
-    if (product) items.push({ ...l, product, lineTotal: product.price * l.qty });
-  }
-  const count = items.reduce((n, i) => n + i.qty, 0);
-  const subtotal = items.reduce((n, i) => n + i.lineTotal, 0);
-  const delivery = subtotal === 0 || subtotal >= site.shipping.freeOver ? 0 : site.shipping.fee;
-  return { items, count, subtotal, delivery, total: subtotal + delivery };
+  return useLocalStore(store);
 }
 
 export function useCart() {
-  return summarise(useCartLines());
+  const lines = useCartLines();
+  return useMemo(() => summarise(lines), [lines]);
 }
-
-export { MAX_QTY };

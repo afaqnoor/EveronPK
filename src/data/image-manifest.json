@@ -1,0 +1,3063 @@
+{
+  "products/test/admiral-1": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "068fc048",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/admiral-2": {
+    "w": 1280,
+    "h": 1714,
+    "hash": "057468c0",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/admiral-3": {
+    "w": 1280,
+    "h": 1714,
+    "hash": "f6ee7c68",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/admiral-4": {
+    "w": 1280,
+    "h": 1714,
+    "hash": "c646b91b",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/admiral-5": {
+    "w": 1280,
+    "h": 1714,
+    "hash": "6bbe48a3",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/aurum-1": {
+    "w": 960,
+    "h": 960,
+    "hash": "64ad3f51",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960
+    ],
+    "alpha": false,
+    "white": true
+  },
+  "products/test/aurum-2": {
+    "w": 960,
+    "h": 960,
+    "hash": "d4494277",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/aurum-3": {
+    "w": 960,
+    "h": 960,
+    "hash": "8471fa2e",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/aurum-4": {
+    "w": 960,
+    "h": 960,
+    "hash": "150df498",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960
+    ],
+    "alpha": false,
+    "white": true
+  },
+  "products/test/aurum-5": {
+    "w": 640,
+    "h": 857,
+    "hash": "5d6122ac",
+    "widths": [
+      160,
+      320,
+      480,
+      640
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/belle-1": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "0c532a43",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/belle-2": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "e3bae4c3",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/belle-3": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "530c2a0d",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/belle-4": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "0cff4a81",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/belle-5": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "ea12518d",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/belle-6": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "71e53608",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/blush-1": {
+    "w": 1280,
+    "h": 1714,
+    "hash": "e26432df",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/blush-2": {
+    "w": 1280,
+    "h": 1714,
+    "hash": "68800a71",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/blush-3": {
+    "w": 1280,
+    "h": 1714,
+    "hash": "e7ab4577",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/blush-4": {
+    "w": 1280,
+    "h": 1714,
+    "hash": "c92b1f03",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/blush-5": {
+    "w": 1280,
+    "h": 1714,
+    "hash": "f4f7fa58",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/blush-6": {
+    "w": 1280,
+    "h": 1714,
+    "hash": "51d02e60",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/bordeaux-1": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "7b97af93",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/bordeaux-2": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "e8b87532",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/bordeaux-3": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "470481ce",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/bordeaux-4": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "196f2252",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/bordeaux-5": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "8491daf7",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/bordeaux-6": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "4f79c1ba",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/celeste-1": {
+    "w": 960,
+    "h": 960,
+    "hash": "b579ee09",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960
+    ],
+    "alpha": false,
+    "white": true
+  },
+  "products/test/celeste-2": {
+    "w": 960,
+    "h": 960,
+    "hash": "a4949d94",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/celeste-3": {
+    "w": 960,
+    "h": 960,
+    "hash": "04e511fc",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/celeste-4": {
+    "w": 960,
+    "h": 960,
+    "hash": "2dbe9f30",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/celeste-5": {
+    "w": 960,
+    "h": 960,
+    "hash": "3257d1f3",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/celeste-6": {
+    "w": 960,
+    "h": 960,
+    "hash": "980c0f73",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960
+    ],
+    "alpha": false,
+    "white": true
+  },
+  "products/test/corsair-1": {
+    "w": 960,
+    "h": 960,
+    "hash": "260d3fff",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960
+    ],
+    "alpha": false,
+    "white": true
+  },
+  "products/test/corsair-2": {
+    "w": 960,
+    "h": 960,
+    "hash": "0ca63362",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/corsair-3": {
+    "w": 960,
+    "h": 960,
+    "hash": "b37d741c",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/corsair-4": {
+    "w": 960,
+    "h": 960,
+    "hash": "22256702",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960
+    ],
+    "alpha": false,
+    "white": true
+  },
+  "products/test/corsair-5": {
+    "w": 960,
+    "h": 960,
+    "hash": "d9bc8755",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/corsair-6": {
+    "w": 960,
+    "h": 960,
+    "hash": "0c43a59e",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960
+    ],
+    "alpha": false,
+    "white": true
+  },
+  "products/test/corsair-hero": {
+    "w": 960,
+    "h": 960,
+    "hash": "e957d8f3",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960
+    ],
+    "alpha": true,
+    "white": false
+  },
+  "products/test/eclipse-gold-pair-1": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "bb3268c5",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/eclipse-gold-pair-2": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "82549f28",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/eclipse-gold-pair-3": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "f1097138",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/eclipse-gold-pair-4": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "8e8c3c4d",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/eclipse-gold-pair-5": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "0b9cd5df",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/eclipse-gold-pair-6": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "c84ed421",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/eclipse-steel-pair-1": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "06f1d5a7",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/eclipse-steel-pair-2": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "5bfc7650",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/eclipse-steel-pair-3": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "3df175d0",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/eclipse-steel-pair-4": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "d461f75f",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/eclipse-steel-pair-5": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "d8c29f94",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/eclipse-steel-pair-6": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "75e04841",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/emerald-royale-1": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "b1939d8b",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/emerald-royale-2": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "3f4cfd8a",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/emerald-royale-3": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "b16aad82",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/emerald-royale-4": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "d915ab97",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/emerald-royale-5": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "8d4d275e",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/emerald-royale-6": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "7b21ce3e",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/empress-1": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "2c250e86",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/empress-2": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "675a5042",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/empress-3": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "0ab2afd1",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/empress-4": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "06270916",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/empress-5": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "be631bd9",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/empress-6": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "dabf4fc9",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/espresso-1": {
+    "w": 640,
+    "h": 857,
+    "hash": "146225fa",
+    "widths": [
+      160,
+      320,
+      480,
+      640
+    ],
+    "alpha": false,
+    "white": true
+  },
+  "products/test/espresso-2": {
+    "w": 960,
+    "h": 960,
+    "hash": "2dede62a",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/espresso-3": {
+    "w": 640,
+    "h": 857,
+    "hash": "1c38cebf",
+    "widths": [
+      160,
+      320,
+      480,
+      640
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/espresso-4": {
+    "w": 960,
+    "h": 960,
+    "hash": "2d2bf3c9",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960
+    ],
+    "alpha": false,
+    "white": true
+  },
+  "products/test/frost-1": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "c7b86030",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/frost-10": {
+    "w": 1280,
+    "h": 2295,
+    "hash": "f190a7cc",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/frost-11": {
+    "w": 1280,
+    "h": 2295,
+    "hash": "4e7228e6",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/frost-12": {
+    "w": 1280,
+    "h": 2295,
+    "hash": "1243ca71",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/frost-2": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "758c24fa",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/frost-3": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "c5dfa023",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/frost-4": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "fe328ff3",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/frost-5": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "5bb512d8",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/frost-6": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "c398b068",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/frost-7": {
+    "w": 1280,
+    "h": 2295,
+    "hash": "73438128",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/frost-8": {
+    "w": 1280,
+    "h": 2295,
+    "hash": "42113e49",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/frost-9": {
+    "w": 1280,
+    "h": 2295,
+    "hash": "0ad1fa0a",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/golden-hour-pair-1": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "a984eb16",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/golden-hour-pair-2": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "6cd3d1f7",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/golden-hour-pair-3": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "84a3aade",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/golden-hour-pair-4": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "df3a32c7",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/golden-hour-pair-5": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "c2749488",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/golden-hour-pair-6": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "a5601f11",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/grace-1": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "30728942",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/grace-2": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "f6f05337",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/grace-3": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "8ad30cda",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/grace-4": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "d1746865",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/grace-5": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "b622497d",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/grace-6": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "c9d1e9d1",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/graphite-skeleton-1": {
+    "w": 1280,
+    "h": 1714,
+    "hash": "9b942af7",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/graphite-skeleton-2": {
+    "w": 1280,
+    "h": 1714,
+    "hash": "782a2594",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/graphite-skeleton-3": {
+    "w": 1280,
+    "h": 1714,
+    "hash": "457732c5",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/graphite-skeleton-4": {
+    "w": 1280,
+    "h": 1714,
+    "hash": "0fc25c12",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/graphite-skeleton-5": {
+    "w": 1280,
+    "h": 1714,
+    "hash": "d611ec36",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/graphite-skeleton-6": {
+    "w": 1280,
+    "h": 1714,
+    "hash": "dfcb1297",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/ivory-pair-1": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "f7fae814",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/ivory-pair-2": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "56b7690f",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/ivory-pair-3": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "42ff44a1",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/ivory-pair-4": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "411d574e",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/ivory-pair-5": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "1c8eb325",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/ivory-pair-6": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "e6205103",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/jade-1": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "61d34251",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/jade-2": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "964c64a5",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/jade-3": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "2fef30ed",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/jade-4": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "2d5dd894",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/jade-5": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "c02d1c5b",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/jade-6": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "ea4bee1a",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/luna-1": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "2e449162",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/luna-2": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "c7255cda",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/luna-3": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "21614a8f",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/luna-4": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "2a917640",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/luna-5": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "83d9d01c",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/luna-6": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "79aa991a",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/meridian-1": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "61f32998",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/meridian-2": {
+    "w": 960,
+    "h": 1280,
+    "hash": "03b707af",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/meridian-3": {
+    "w": 1280,
+    "h": 1280,
+    "hash": "138f159b",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/meridian-4": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "50df46a2",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/meridian-5": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "f99f8534",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/meridian-6": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "a11d8a38",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": true
+  },
+  "products/test/midnight-pair-1": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "0f66503b",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/midnight-pair-2": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "8c807741",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/midnight-pair-3": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "4cbe951c",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/midnight-pair-4": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "6724c39d",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/midnight-pair-5": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "8da5ae9a",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/midnight-pair-6": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "71d1c973",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/noir-1": {
+    "w": 960,
+    "h": 960,
+    "hash": "857a2589",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960
+    ],
+    "alpha": false,
+    "white": true
+  },
+  "products/test/noir-2": {
+    "w": 960,
+    "h": 960,
+    "hash": "1dd6e9bf",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/noir-3": {
+    "w": 960,
+    "h": 960,
+    "hash": "ae19b015",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/noir-4": {
+    "w": 960,
+    "h": 960,
+    "hash": "e2511893",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/noir-5": {
+    "w": 960,
+    "h": 960,
+    "hash": "ebea4c0e",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/noir-6": {
+    "w": 960,
+    "h": 960,
+    "hash": "57d6dc29",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960
+    ],
+    "alpha": false,
+    "white": true
+  },
+  "products/test/onyx-pair-1": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "bb5abcf4",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/onyx-pair-2": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "78b554e9",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/onyx-pair-3": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "866ec93c",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/onyx-pair-4": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "86543d74",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/onyx-pair-5": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "73e114d7",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/onyx-pair-6": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "1b6c27c4",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/petal-1": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "de9db4d3",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/petal-2": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "2e9841b1",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/petal-3": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "a960ff71",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/petal-4": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "0db47adb",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/petal-5": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "92cc6faa",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/petal-6": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "e1207c6c",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/phantom-1": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "a97e391e",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/phantom-2": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "fe82891b",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/phantom-3": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "808bd2dc",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/phantom-4": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "2f4bc283",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/phantom-5": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "72a02c20",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/phantom-6": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "a28f113a",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/regal-pair-1": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "b375aeec",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/regal-pair-2": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "591e5cb0",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/regal-pair-3": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "334795f0",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/regal-pair-4": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "d43304dd",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/regal-pair-5": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "01331be0",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/regal-pair-6": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "10d14aed",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/regent-1": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "bf69d0d2",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/regent-2": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "aaea7781",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/regent-3": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "0a37b1f7",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/regent-4": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "d43cd596",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/regent-5": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "ce25c20f",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/regent-6": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "eb4d331f",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/rose-halo-1": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "0a8e9849",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/rose-halo-2": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "8aefcf1c",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/rose-halo-3": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "31df268b",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/rose-halo-4": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "05e75144",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/rose-halo-5": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "75569962",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/rose-halo-6": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "2c7f7853",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/rose-noir-pair-1": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "6e3913d5",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/rose-noir-pair-2": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "3374a92f",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/rose-noir-pair-3": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "881d65d6",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/rose-noir-pair-4": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "83cf14cf",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/rose-noir-pair-5": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "99ff476f",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/rose-noir-pair-6": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "0785db6a",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/sienna-chrono-1": {
+    "w": 1280,
+    "h": 1714,
+    "hash": "34139c8c",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/sienna-chrono-2": {
+    "w": 1280,
+    "h": 1714,
+    "hash": "240927a3",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/sienna-chrono-3": {
+    "w": 1280,
+    "h": 1714,
+    "hash": "fa9a29da",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/sienna-chrono-4": {
+    "w": 1280,
+    "h": 1714,
+    "hash": "780686f5",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/sienna-chrono-5": {
+    "w": 1280,
+    "h": 1714,
+    "hash": "1e649096",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/sienna-chrono-6": {
+    "w": 1280,
+    "h": 1714,
+    "hash": "d94b1651",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/soleil-1": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "a04657b2",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/soleil-2": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "fdc2e681",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/soleil-3": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "a1d20cff",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/soleil-4": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "2b2b6b3e",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/soleil-5": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "cefd5a86",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/soleil-6": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "c84c9a57",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/sovereign-1": {
+    "w": 960,
+    "h": 960,
+    "hash": "a1bfc01e",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960
+    ],
+    "alpha": false,
+    "white": true
+  },
+  "products/test/sovereign-2": {
+    "w": 960,
+    "h": 960,
+    "hash": "97efb9f2",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/sovereign-3": {
+    "w": 960,
+    "h": 960,
+    "hash": "e7d5117e",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/sovereign-4": {
+    "w": 960,
+    "h": 960,
+    "hash": "ed8ee4a2",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/sovereign-5": {
+    "w": 960,
+    "h": 960,
+    "hash": "b9443d14",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960
+    ],
+    "alpha": false,
+    "white": true
+  },
+  "products/test/sultan-pair-1": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "619ae70f",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/sultan-pair-2": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "c1588ca8",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/sultan-pair-3": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "b4677076",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/sultan-pair-4": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "dfe0fc38",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/sultan-pair-5": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "4743b62a",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/sultan-pair-6": {
+    "w": 1280,
+    "h": 1707,
+    "hash": "ffb542f9",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960,
+      1280
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/verdant-chrono-1": {
+    "w": 960,
+    "h": 960,
+    "hash": "8cddda9e",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960
+    ],
+    "alpha": false,
+    "white": true
+  },
+  "products/test/verdant-chrono-2": {
+    "w": 960,
+    "h": 960,
+    "hash": "b1ed19fe",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/verdant-chrono-3": {
+    "w": 960,
+    "h": 960,
+    "hash": "2a053d8b",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/verdant-chrono-4": {
+    "w": 960,
+    "h": 960,
+    "hash": "65070b36",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/verdant-chrono-5": {
+    "w": 960,
+    "h": 960,
+    "hash": "386f0826",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960
+    ],
+    "alpha": false,
+    "white": false
+  },
+  "products/test/verdant-chrono-6": {
+    "w": 960,
+    "h": 960,
+    "hash": "52e3691f",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960
+    ],
+    "alpha": false,
+    "white": true
+  },
+  "products/test/verdant-chrono-hero": {
+    "w": 960,
+    "h": 960,
+    "hash": "eb84a2d9",
+    "widths": [
+      160,
+      320,
+      480,
+      640,
+      960
+    ],
+    "alpha": true,
+    "white": false
+  }
+}

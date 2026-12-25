@@ -1,101 +1,71 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import { useId, useState } from "react";
-import { cities, site, type PaymentId } from "@/config/site";
-import { cart, summarise, useCartLines, type CartLine } from "@/lib/cart";
+import { useEffect, useId, useRef, useState } from "react";
+import { cities, site } from "@/config/site";
+import { cart, useCart } from "@/lib/cart";
 import { formatPrice } from "@/lib/format";
 import { useHydrated } from "@/lib/useHydrated";
 import { waLink } from "@/lib/whatsapp";
+import {
+  blankForm,
+  CHECKOUT_DRAFT_KEY,
+  maxLength,
+  orderMessage,
+  orderRef,
+  restoreCustomer,
+  restoreDraft,
+  SAVED_CUSTOMER_KEY,
+  validateOrder,
+  type CustomerForm as Form,
+  type FormErrors as Errors,
+} from "@/lib/order";
+import { track } from "@/lib/analytics";
 import { ArrowRight, CheckIcon, WhatsAppIcon } from "@/components/Icons";
-
-type Form = {
-  name: string;
-  phone: string;
-  email: string;
-  city: string;
-  otherCity: string;
-  address: string;
-  payment: PaymentId;
-  notes: string;
-};
-type Errors = Partial<Record<keyof Form, string>>;
-
-const SAVED_KEY = "everon-customer-v1";
-const blank: Form = { name: "", phone: "", email: "", city: "", otherCity: "", address: "", payment: "cod", notes: "" };
+import { Img } from "@/components/Img";
 
 function loadSaved(): Form {
   try {
-    const raw = window.localStorage.getItem(SAVED_KEY);
-    return raw ? { ...blank, ...JSON.parse(raw), payment: "cod", notes: "" } : blank;
+    // a form half-filled in this tab (survives a refresh) comes first, then the details from the last order
+    const draft = window.sessionStorage.getItem(CHECKOUT_DRAFT_KEY);
+    if (draft) return restoreDraft(JSON.parse(draft));
+    const raw = window.localStorage.getItem(SAVED_CUSTOMER_KEY);
+    return raw ? restoreCustomer(JSON.parse(raw)) : blankForm;
   } catch {
-    return blank;
+    return blankForm; // storage blocked or unreadable: start with an empty form
   }
-}
-
-/** Accepts 03xx…, +923xx…, 923xx…, 00923xx… with spaces or dashes. Returns 03xxxxxxxxx or null. */
-export function normalisePkMobile(input: string) {
-  const digits = input.replace(/[^\d+]/g, "").replace(/^\+/, "");
-  const m = digits.match(/^(?:0092|92|0)?(3\d{9})$/);
-  return m ? `0${m[1]}` : null;
-}
-
-function validate(f: Form): Errors {
-  const e: Errors = {};
-  if (f.name.trim().length < 2) e.name = "Please enter your full name.";
-  if (!normalisePkMobile(f.phone)) e.phone = "Enter a Pakistani mobile number, e.g. 0300 1234567.";
-  if (f.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) e.email = "That email doesn't look right.";
-  if (!f.city) e.city = "Please choose your city.";
-  if (f.city === "Other" && f.otherCity.trim().length < 2) e.otherCity = "Please type your city.";
-  if (f.address.trim().length < 10) e.address = "Please enter your full address (house, street, area).";
-  return e;
-}
-
-function orderRef() {
-  const t = Date.now().toString(36).toUpperCase();
-  return `EV-${t.slice(-6)}`;
-}
-
-function buildMessage(ref: string, f: Form, lines: CartLine[]) {
-  const s = summarise(lines);
-  const city = f.city === "Other" ? f.otherCity.trim() : f.city;
-  const payment = site.payments.find((p) => p.id === f.payment)!.label;
-  return [
-    `Assalam-o-Alaikum Everon! I'd like to place an order.`,
-    ``,
-    `Order ref: ${ref}`,
-    ...s.items.map((i) => `• ${i.product.name} (${i.product.colour}) × ${i.qty} = ${formatPrice(i.lineTotal)}`),
-    ``,
-    `Subtotal: ${formatPrice(s.subtotal)}`,
-    `Delivery: ${s.delivery === 0 ? "Free" : formatPrice(s.delivery)}`,
-    `Total: ${formatPrice(s.total)}`,
-    ``,
-    `Name: ${f.name.trim()}`,
-    `Phone: ${normalisePkMobile(f.phone)}`,
-    ...(f.email.trim() ? [`Email: ${f.email.trim()}`] : []),
-    `City: ${city}`,
-    `Address: ${f.address.trim()}`,
-    `Payment: ${payment}`,
-    ...(f.notes.trim() ? [`Notes: ${f.notes.trim()}`] : []),
-  ].join("\n");
 }
 
 export function CheckoutForm() {
   const hydrated = useHydrated();
-  const lines = useCartLines();
-  const [f, setForm] = useState<Form>(() => (typeof window === "undefined" ? blank : loadSaved()));
+  const s = useCart();
+  const [f, setForm] = useState<Form>(() => (typeof window === "undefined" ? blankForm : loadSaved()));
   const [errors, setErrors] = useState<Errors>({});
   const [placed, setPlaced] = useState<{ orderId: string; link: string; total: number } | null>(null);
   const uid = useId();
 
+  const checkoutTracked = useRef(false);
+  useEffect(() => {
+    if (checkoutTracked.current || !s.items.length) return;
+    checkoutTracked.current = true;
+    track("begin_checkout", {
+      value: s.total,
+      items: s.items.map((i) => ({ id: i.slug, name: i.product.name, price: i.product.price, quantity: i.qty })),
+    });
+  }, [s]);
+
   if (!hydrated) return <div className="h-96 animate-pulse rounded-2xl bg-mist" aria-label="Loading checkout" />;
 
   const set = <K extends keyof Form>(k: K, v: Form[K]) => {
-    setForm({ ...f, [k]: v });
+    const next = { ...f, [k]: v };
+    setForm(next);
     if (errors[k]) setErrors({ ...errors, [k]: undefined });
+    try {
+      window.sessionStorage.setItem(CHECKOUT_DRAFT_KEY, JSON.stringify(next));
+    } catch {
+      /* storage blocked: the form just isn't kept over a refresh */
+    }
   };
-  const s = summarise(lines);
 
   if (placed) return <Confirmation {...placed} />;
 
@@ -113,7 +83,7 @@ export function CheckoutForm() {
 
   const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const errs = validate(f);
+    const errs = validateOrder(f);
     setErrors(errs);
     const first = Object.keys(errs)[0];
     if (first) {
@@ -121,17 +91,21 @@ export function CheckoutForm() {
       return;
     }
     const ref = orderRef();
-    const link = waLink(buildMessage(ref, f, lines));
+    const link = waLink(orderMessage(ref, f, s));
     try {
       const { name, phone, email, city, otherCity, address } = f;
-      window.localStorage.setItem(SAVED_KEY, JSON.stringify({ name, phone, email, city, otherCity, address }));
+      window.localStorage.setItem(SAVED_CUSTOMER_KEY, JSON.stringify({ name, phone, email, city, otherCity, address }));
+      window.sessionStorage.removeItem(CHECKOUT_DRAFT_KEY);
     } catch {
-      /* ignore */
+      /* storage blocked: the details just aren't remembered for next time */
     }
     window.open(link, "_blank", "noopener,noreferrer");
+    track("generate_lead", {
+      value: s.total,
+      items: s.items.map((i) => ({ id: i.slug, name: i.product.name, price: i.product.price, quantity: i.qty })),
+    });
     setPlaced({ orderId: ref, link, total: s.total });
     cart.clear();
-    window.scrollTo({ top: 0 });
   };
 
   const field = (k: keyof Form) => ({
@@ -154,7 +128,7 @@ export function CheckoutForm() {
   return (
     <form noValidate onSubmit={onSubmit} className="grid gap-10 lg:grid-cols-[1fr_24rem] lg:gap-14">
       <div className="space-y-10">
-        <div className="flex items-start gap-3 rounded-2xl bg-blue-tint p-4 text-sm text-ink-soft sm:p-5">
+        <div className="flex items-start gap-3 rounded-2xl bg-cream p-4 text-sm text-ink-soft sm:p-5">
           <WhatsAppIcon size={22} className="mt-0.5 shrink-0 text-wa" />
           <p>
             <strong className="text-ink">How it works:</strong> when you place your order, WhatsApp opens with your order details filled in. Just
@@ -167,13 +141,13 @@ export function CheckoutForm() {
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
               {label("name", "Full name")}
-              <input {...field("name")} className="field" autoComplete="name" value={f.name} onChange={(e) => set("name", e.target.value)} />
+              <input {...field("name")} maxLength={maxLength.name} className="field" autoComplete="name" value={f.name} onChange={(e) => set("name", e.target.value)} />
               {err("name")}
             </div>
             <div>
               {label("phone", "Mobile number")}
               <input
-                {...field("phone")}
+                {...field("phone")} maxLength={maxLength.phone}
                 className="field"
                 type="tel"
                 inputMode="tel"
@@ -186,7 +160,7 @@ export function CheckoutForm() {
             </div>
             <div>
               {label("email", "Email", true)}
-              <input {...field("email")} className="field" type="email" autoComplete="email" value={f.email} onChange={(e) => set("email", e.target.value)} />
+              <input {...field("email")} maxLength={maxLength.email} className="field" type="email" autoComplete="email" value={f.email} onChange={(e) => set("email", e.target.value)} />
               {err("email")}
             </div>
           </div>
@@ -209,14 +183,14 @@ export function CheckoutForm() {
             {f.city === "Other" && (
               <div>
                 {label("otherCity", "Your city")}
-                <input {...field("otherCity")} className="field" value={f.otherCity} onChange={(e) => set("otherCity", e.target.value)} />
+                <input {...field("otherCity")} maxLength={maxLength.otherCity} className="field" value={f.otherCity} onChange={(e) => set("otherCity", e.target.value)} />
                 {err("otherCity")}
               </div>
             )}
             <div className="sm:col-span-2">
               {label("address", "Full address")}
               <textarea
-                {...field("address")}
+                {...field("address")} maxLength={maxLength.address}
                 className="field min-h-24"
                 rows={3}
                 autoComplete="street-address"
@@ -236,10 +210,10 @@ export function CheckoutForm() {
               <label
                 key={p.id}
                 className={`flex cursor-pointer items-start gap-3 rounded-xl border-[1.5px] p-4 transition-colors ${
-                  f.payment === p.id ? "border-blue bg-blue-tint/60" : "border-line hover:border-ink-soft"
+                  f.payment === p.id ? "border-gold bg-cream/60" : "border-line hover:border-ink-soft"
                 }`}
               >
-                <input type="radio" name="payment" value={p.id} checked={f.payment === p.id} onChange={() => set("payment", p.id)} className="mt-1 h-4 w-4 accent-blue" />
+                <input type="radio" name="payment" value={p.id} checked={f.payment === p.id} onChange={() => set("payment", p.id)} className="mt-1 h-4 w-4 accent-navy" />
                 <span>
                   <span className="block font-semibold">{p.label}</span>
                   <span className="block text-sm text-muted">{p.note}</span>
@@ -252,7 +226,7 @@ export function CheckoutForm() {
         <div>
           {label("notes", "Order notes", true)}
           <textarea
-            {...field("notes")}
+            {...field("notes")} maxLength={maxLength.notes}
             className="field min-h-20"
             rows={2}
             placeholder="Gift wrap, preferred delivery time, etc."
@@ -268,7 +242,7 @@ export function CheckoutForm() {
           {s.items.map((i) => (
             <li key={i.slug} className="flex items-center gap-3 py-3">
               <span className="relative shrink-0">
-                <Image src={i.product.images[0]} alt="" width={56} height={56} className="h-14 w-14 rounded-lg bg-sand object-contain" />
+                <Img src={i.product.images[0]} alt="" sizes="56px" className="h-14 w-14 rounded-lg bg-cloud object-contain" />
                 <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-ink px-1 text-[0.6875rem] font-bold text-white">
                   {i.qty}
                 </span>
@@ -301,12 +275,22 @@ export function CheckoutForm() {
         <p className="mt-3 text-center text-xs text-muted">
           {f.payment === "cod" ? "Pay cash when your watch arrives." : "We'll share payment details on WhatsApp."}
         </p>
+        <p className="mt-2 text-center text-xs text-muted">
+          Damaged or wrong watch? We replace it free.{" "}
+          <Link href="/policies/returns" className="underline underline-offset-2 hover:text-gold-deep">
+            Details
+          </Link>
+        </p>
       </aside>
     </form>
   );
 }
 
 function Confirmation({ orderId, link, total }: { orderId: string; link: string; total: number }) {
+  // the page gets much shorter here; jump (not smooth-scroll) to the top so the message is in view
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, []);
   return (
     <div className="mx-auto max-w-xl py-6 text-center">
       <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-wa text-white">

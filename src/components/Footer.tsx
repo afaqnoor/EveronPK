@@ -1,111 +1,115 @@
 import Link from "next/link";
 import { site } from "@/config/site";
-import { generalEnquiry } from "@/lib/whatsapp";
+import { waLink } from "@/lib/whatsapp";
 import { Logo } from "./Logo";
-import { FacebookIcon, InstagramIcon, MailIcon, TikTokIcon, WhatsAppIcon } from "./Icons";
+import { SocialLinks } from "./Social";
+import { MailIcon, MapPinIcon, WhatsAppIcon } from "./Icons";
 
 const columns = [
   {
-    title: "Shop",
+    title: "Quick Links",
     links: [
-      ["/collections/men", "Men's watches"],
-      ["/collections/women", "Women's watches"],
-      ["/collections/couple", "Couple sets"],
-      ["/collections/new-arrivals", "New arrivals"],
-      ["/collections/sale", "On sale"],
+      ["/", "Home"],
+      ["/shop", "Shop"],
+      ["/about", "About"],
+      ["/contact", "Contact"],
     ],
   },
   {
-    title: "Help",
+    title: "Customer Care",
     links: [
       ["/faq", "FAQs"],
-      ["/policies/shipping", "Delivery information"],
-      ["/policies/returns", "Exchanges & returns"],
-      ["/contact", "Contact us"],
-    ],
-  },
-  {
-    title: "Everon",
-    links: [
-      ["/about", "Our story"],
-      ["/policies/privacy", "Privacy policy"],
-      ["/policies/terms", "Terms of service"],
+      ["/policies/shipping", "Delivery info"],
+      ["/policies/returns", "Damaged or wrong item"],
+      [waLink("Hi Everon! I'd like to track my order. My order reference is: "), "Track your order"],
+      ["/contact", "Support"],
     ],
   },
 ] as const;
 
+const linkClass = "link-line text-[0.9375rem] text-white/80 transition-colors hover:text-white";
+
 export function Footer() {
   const year = new Date().getFullYear();
   return (
-    <footer className="mt-auto bg-night text-white">
-      <div className="container-x grid gap-10 py-14 md:grid-cols-[1.4fr_repeat(3,1fr)] lg:gap-16">
-        <div className="max-w-sm">
-          <Logo tone="light" markClassName="h-8" textClassName="text-2xl" />
-          <p className="mt-4 text-sm leading-relaxed text-white/65">
-            Modern watches for men and women, delivered across Pakistan with Cash on Delivery. Questions? We reply on WhatsApp.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-2">
-            <a href={generalEnquiry()} target="_blank" rel="noopener noreferrer" className="btn btn-wa min-h-11 px-4 text-sm">
-              <WhatsAppIcon size={18} /> {site.whatsappDisplay}
-            </a>
-          </div>
-          <a href={`mailto:${site.email}`} className="mt-4 inline-flex items-center gap-2 text-sm text-white/75 hover:text-white">
-            <MailIcon size={18} /> {site.email}
-          </a>
+    <footer className="mt-auto bg-navy-deep text-white">
+      <div className="container-x grid grid-cols-2 gap-x-6 gap-y-10 pb-12 pt-14 lg:grid-cols-[1.5fr_1fr_1fr_1.25fr] lg:gap-x-8 lg:py-16">
+        <div className="col-span-2 lg:col-span-1">
+          <Logo tone="light" markClassName="h-9" textClassName="text-[1.75rem]" />
+          <p className="mt-2 text-sm text-white/70">{site.tagline}</p>
+          <p className="mt-7 text-xs font-bold uppercase tracking-[0.14em] text-white/60">Follow us</p>
+          <SocialLinks className="mt-3" />
         </div>
 
         {columns.map((col) => (
           <div key={col.title}>
-            <h2 className="font-display text-sm font-bold uppercase tracking-[0.14em] text-white">{col.title}</h2>
-            <ul className="mt-4 space-y-2.5">
+            <h2 className="text-base font-bold">{col.title}</h2>
+            <ul className="mt-4 space-y-3">
               {col.links.map(([href, label]) => (
-                <li key={href}>
-                  <Link href={href} className="text-sm text-white/65 transition-colors hover:text-white">
-                    {label}
-                  </Link>
+                <li key={label}>
+                  {href.startsWith("http") ? (
+                    <a href={href} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                      {label}
+                    </a>
+                  ) : (
+                    <Link href={href} className={linkClass}>
+                      {label}
+                    </Link>
+                  )}
                 </li>
               ))}
             </ul>
           </div>
         ))}
+
+        <div className="col-span-2 lg:col-span-1">
+          <h2 className="text-base font-bold">Contact Us</h2>
+          <ul className="mt-4 space-y-3.5 text-[0.9375rem] text-white/80">
+            <li>
+              <a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener noreferrer" className="group inline-flex items-center gap-3 hover:text-white">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/[0.07] text-white transition-colors group-hover:bg-wa-bright">
+                  <WhatsAppIcon size={17} />
+                </span>
+                <span>
+                  <span className="block">{site.whatsappDisplay}</span>
+                  <span className="block text-xs text-white/60">WhatsApp, open 24/7</span>
+                </span>
+              </a>
+            </li>
+            <li>
+              <a href={`mailto:${site.email}`} className="group inline-flex items-center gap-3 hover:text-white">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/[0.07] text-white transition-colors group-hover:bg-white/15">
+                  <MailIcon size={17} />
+                </span>
+                {site.email}
+              </a>
+            </li>
+            <li className="inline-flex items-center gap-3">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/[0.07] text-white">
+                <MapPinIcon size={17} />
+              </span>
+              Delivering all over Pakistan
+            </li>
+          </ul>
+        </div>
       </div>
 
       <div className="border-t border-white/10">
-        <div className="container-x flex flex-col gap-5 py-6 md:flex-row md:items-center md:justify-between">
-          <div className="flex flex-wrap items-center gap-2" aria-label="Payment methods">
-            {site.payments.map((p) => (
-              <span key={p.id} className="rounded-md border border-white/15 px-2.5 py-1 text-xs font-medium text-white/80">
-                {p.label}
-              </span>
-            ))}
-          </div>
-          <div className="flex items-center gap-1">
-            {[
-              [site.social.instagram, "Instagram", InstagramIcon],
-              [site.social.facebook, "Facebook", FacebookIcon],
-              [site.social.tiktok, "TikTok", TikTokIcon],
-            ].map(([href, label, Icon]) => {
-              const I = Icon as typeof InstagramIcon;
-              return (
-                <a
-                  key={label as string}
-                  href={href as string}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`Everon on ${label}`}
-                  className="grid h-11 w-11 place-items-center rounded-full text-white/75 transition-colors hover:bg-white/10 hover:text-white"
-                >
-                  <I size={20} />
-                </a>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-      <div className="bg-blue">
-        <div className="container-x flex flex-col items-center justify-between gap-1 py-3 text-xs text-white/90 sm:flex-row">
-          <p>© {year} Everon · {site.domain}</p>
-          <p>Made for Pakistan</p>
+        <div className="container-x flex flex-col gap-3 py-6 text-[0.8125rem] text-white/75 sm:flex-row sm:items-center sm:justify-between">
+          <p>© {year} EVERON. All rights reserved.</p>
+          <p className="flex flex-wrap items-center gap-3">
+            <Link href="/policies/privacy" className="hover:text-white">
+              Privacy Policy
+            </Link>
+            <span aria-hidden="true" className="h-3.5 w-px bg-white/30" />
+            <Link href="/policies/terms" className="hover:text-white">
+              Terms &amp; Conditions
+            </Link>
+            <span aria-hidden="true" className="h-3.5 w-px bg-white/30" />
+            <Link href="/policies/returns" className="hover:text-white">
+              Damaged Items
+            </Link>
+          </p>
         </div>
       </div>
     </footer>

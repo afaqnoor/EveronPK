@@ -1,4 +1,4 @@
-// Renders the sample Everon watch images as SVG into public/products.
+// Renders the sample Everon watch images as SVG into assets/images/products (sources for scripts/build-images.mjs).
 //   node scripts/generate-product-images.mjs
 // Output per product: <slug>-1.svg (full watch) and <slug>-2.svg (dial close-up).
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { designs, sets } from "./watch-designs.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const OUT = join(ROOT, "public", "products");
+const OUT = join(ROOT, "assets", "images", "products");
 mkdirSync(OUT, { recursive: true });
 
 const r1 = (v) => Math.round(v * 10) / 10;

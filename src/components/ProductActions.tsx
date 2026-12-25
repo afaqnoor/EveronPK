@@ -1,16 +1,25 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import type { Product } from "@/data/products";
 import { cart } from "@/lib/cart";
 import { askAboutProduct, buyOnWhatsApp, waLink } from "@/lib/whatsapp";
 import { QtyStepper } from "./CartLineItem";
-import { BagIcon, ChatIcon, WhatsAppIcon } from "./Icons";
+import { BagIcon, ChatIcon, CheckIcon, WhatsAppIcon } from "./Icons";
 
 export function ProductActions({ p }: { p: Product }) {
   const router = useRouter();
   const [qty, setQty] = useState(1);
+  const [added, setAdded] = useState(false);
+
+  useEffect(() => {
+    if (!added) return;
+    const t = setTimeout(() => setAdded(false), 1800);
+    return () => clearTimeout(t);
+  }, [added]);
 
   if (!p.inStock) {
     return (
@@ -31,18 +40,36 @@ export function ProductActions({ p }: { p: Product }) {
   }
 
   return (
-    <div className="space-y-3">
+    <div id="buy-box" className="space-y-3">
       <div className="flex gap-3">
         <QtyStepper value={qty} onChange={setQty} label="Quantity" />
-        <button type="button" className="btn btn-primary flex-1" onClick={() => cart.add(p.slug, qty)}>
-          <BagIcon size={20} /> Add to cart
+        <button
+          type="button"
+          className={`btn flex-1 ${added ? "btn-wa" : "btn-primary"}`}
+          onClick={() => {
+            cart.add(p.slug, qty);
+            setAdded(true);
+          }}
+        >
+          <AnimatePresence mode="popLayout" initial={false}>
+            <m.span
+              key={added ? "done" : "add"}
+              className="inline-flex items-center gap-2"
+              initial={{ y: 18, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: -18, opacity: 0 }}
+              transition={{ duration: 0.25 }}
+            >
+              {added ? <CheckIcon size={20} /> : <BagIcon size={20} />} {added ? "Added to cart" : "Add to cart"}
+            </m.span>
+          </AnimatePresence>
         </button>
       </div>
       <button
         type="button"
         className="btn btn-dark w-full"
         onClick={() => {
-          cart.add(p.slug, qty);
+          cart.ensure(p.slug, qty);
           router.push("/checkout");
         }}
       >
@@ -55,7 +82,7 @@ export function ProductActions({ p }: { p: Product }) {
         href={askAboutProduct(p)}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center gap-2 pt-1 text-sm font-semibold text-ink-soft hover:text-blue"
+        className="inline-flex items-center gap-2 pt-1 text-sm font-semibold text-ink-soft hover:text-gold-deep"
       >
         <ChatIcon size={18} /> Have a question? Ask us about this watch
       </a>

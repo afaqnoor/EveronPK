@@ -1,40 +1,40 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
-import { collections, products, type CollectionSlug } from "@/data/products";
+import { collections, liveCollections, products, type CollectionSlug } from "@/data/products";
 import { ShopBrowser } from "@/components/ShopBrowser";
 import { PageHeader } from "@/components/Section";
-import { ProductGrid } from "@/components/ProductCard";
+import { ItemListLd } from "@/components/ProductCard";
 
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return Object.keys(collections).map((slug) => ({ slug }));
+  return liveCollections.map((slug) => ({ slug }));
 }
 
 type Props = { params: Promise<{ slug: string }> };
 
-const find = (slug: string) => (slug in collections ? collections[slug as CollectionSlug] : undefined);
+const find = (slug: string) => ((liveCollections as string[]).includes(slug) ? collections[slug as CollectionSlug] : undefined);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const c = find(slug);
   if (!c) return {};
-  return { title: c.title, description: `${c.blurb} Cash on Delivery across Pakistan.`, alternates: { canonical: `/collections/${slug}` } };
+  return pageMeta({ title: c.title, description: `${c.blurb} Cash on Delivery across Pakistan.`, path: `/collections/${slug}` });
 }
 
 export default async function CollectionPage({ params }: Props) {
-  const c = find((await params).slug);
+  const { slug } = await params;
+  const c = find(slug);
   if (!c) notFound();
   const items = products.filter(c.filter);
 
   return (
     <>
-      <PageHeader title={c.title} intro={c.blurb} crumbs={[{ href: "/", label: "Home" }, { href: "/shop", label: "Shop" }]} />
+      <PageHeader title={c.title} intro={c.blurb} crumbs={[{ href: "/", label: "Home" }, { href: "/shop", label: "Shop" }]} current={{ href: `/collections/${slug}` }} />
+      <ItemListLd items={items} />
       <section className="container-x py-8 sm:py-10">
-        <Suspense fallback={<ProductGrid items={items} />}>
-          <ShopBrowser items={items} />
-        </Suspense>
+        <ShopBrowser items={items} />
       </section>
     </>
   );

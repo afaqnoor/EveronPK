@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
+import { pageMeta } from "@/lib/seo";
 import { products } from "@/data/products";
 import { ShopBrowser } from "@/components/ShopBrowser";
 import { PageHeader } from "@/components/Section";
-import { ProductGrid } from "@/components/ProductCard";
+import { ItemListLd } from "@/components/ProductCard";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "Shop all watches",
   description: "Browse every Everon watch for men and women, plus couple sets. Cash on Delivery across Pakistan.",
-  alternates: { canonical: "/shop" },
-};
+  path: "/shop",
+});
 
 export default function ShopPage() {
   return (
@@ -18,12 +18,11 @@ export default function ShopPage() {
         title="Shop all watches"
         intro="Every Everon watch in one place. Filter by category or price, or search for exactly what you have in mind."
         crumbs={[{ href: "/", label: "Home" }]}
+        current={{ href: "/shop" }}
       />
+      <ItemListLd items={products} />
       <section className="container-x py-8 sm:py-10">
-        {/* search params are read on the client, so the static page falls back to the full grid */}
-        <Suspense fallback={<ProductGrid items={products} />}>
-          <ShopBrowser items={products} showCategories />
-        </Suspense>
+        <ShopBrowser items={products} showCategories />
       </section>
     </>
   );

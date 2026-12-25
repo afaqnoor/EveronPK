@@ -1,46 +1,173 @@
 "use client";
 
-import Image from "next/image";
-import { useState } from "react";
-import type { Product } from "@/data/products";
-import { Badges } from "./ProductCard";
-
-const viewLabels = ["Full view", "Dial close-up"];
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
+import { imageLabel, type Product } from "@/data/products";
+import { EASE_OUT_SOFT } from "@/lib/motion";
+import { useMediaQuery } from "@/lib/useMediaQuery";
+import { Img } from "./Img";
+import { Badges, Morph } from "./ProductCard";
+import { ChevronLeft, ChevronRight } from "./Icons";
 
 export function ProductGallery({ p }: { p: Product }) {
-  const [active, setActive] = useState(0);
+  const [[active, direction], setActive] = useState<[number, number]>([0, 0]);
+  const zoom = useRef<HTMLDivElement>(null);
+  const touch = useMediaQuery("(pointer: coarse)");
+  const many = p.images.length > 1;
+
+  const thumbs = useRef<HTMLDivElement>(null);
+
+  /** Shows image i. `dir` is the way it slides in (1 = from the right); by default, the way the index moves. */
+  const go = (i: number, dir?: number) => {
+    const next = (i + p.images.length) % p.images.length;
+    if (next !== active) setActive([next, dir ?? (next > active ? 1 : -1)]);
+  };
+  // the arrows wrap round (last → first), and still slide the way the arrow points
+  const step = (dir: 1 | -1) => go(active + dir, dir);
+
+  // keep the chosen thumbnail in view when there are more than fit (Frost has 12)
+  useEffect(() => {
+    const row = thumbs.current;
+    const el = row?.children[active] as HTMLElement | undefined;
+    if (!row || !el) return;
+    const left = el.offsetLeft - row.offsetLeft;
+    if (left < row.scrollLeft || left + el.offsetWidth > row.scrollLeft + row.clientWidth) {
+      row.scrollTo({ left: left - (row.clientWidth - el.offsetWidth) / 2, behavior: "smooth" });
+    }
+  }, [active]);
+
+  // magnifier that follows the mouse
+  const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse" || !zoom.current) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    zoom.current.style.transformOrigin = `${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`;
+    zoom.current.style.transform = "scale(1.85)";
+  };
+  const onLeave = () => {
+    if (zoom.current) zoom.current.style.transform = "";
+  };
+
   return (
     <div className="flex flex-col gap-3 lg:sticky lg:top-24">
-      <div className="relative overflow-hidden rounded-3xl bg-sand">
+      <div
+        className="group/gallery relative overflow-hidden rounded-[2rem] bg-cloud outline-none focus-visible:ring-2 focus-visible:ring-gold lg:cursor-zoom-in"
+        onPointerMove={onMove}
+        onPointerLeave={onLeave}
+        tabIndex={many ? 0 : undefined}
+        role={many ? "region" : undefined}
+        aria-roledescription={many ? "carousel" : undefined}
+        aria-label={many ? `${p.name} photos` : undefined}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowRight") step(1);
+          else if (e.key === "ArrowLeft") step(-1);
+          else return;
+          e.preventDefault();
+        }}
+      >
         <Badges p={p} />
-        <Image
-          key={p.images[active]}
-          src={p.images[active]}
-          alt={`${p.name}, ${viewLabels[active]?.toLowerCase() ?? `view ${active + 1}`}`}
-          width={1000}
-          height={1000}
-          priority
-          className="aspect-square w-full object-contain"
-        />
+        <Morph slug={p.slug}>
+          <div className="relative aspect-square">
+            <div ref={zoom} className="absolute inset-0 transition-transform duration-300 ease-out-soft">
+              <AnimatePresence initial={false} custom={direction}>
+                <m.div
+                  key={active}
+                  custom={direction}
+                  className="absolute inset-0 touch-pan-y"
+                  initial={{ opacity: 0, x: direction * 40, scale: 1.03 }}
+                  animate={{ opacity: 1, x: 0, scale: 1 }}
+                  exit={{ opacity: 0, x: direction * -40 }}
+                  transition={{ duration: 0.5, ease: EASE_OUT_SOFT }}
+                  drag={touch && many ? "x" : false}
+                  dragSnapToOrigin
+                  dragElastic={0.25}
+                  onDragEnd={(_, info) => {
+                    if (info.offset.x < -50) go(active + 1);
+                    else if (info.offset.x > 50) go(active - 1);
+                  }}
+                >
+                  <Img
+                    src={p.images[active]}
+                    alt={`${p.name}, ${imageLabel(p, active).toLowerCase()}`}
+                    sizes="(min-width: 1024px) 600px, 100vw"
+                    priority
+                    draggable={false}
+                    className="h-full w-full object-cover"
+                  />
+                </m.div>
+              </AnimatePresence>
+            </div>
+          </div>
+        </Morph>
+        {many && (
+          <>
+            <GalleryArrow dir={-1} label="Previous photo" onClick={() => step(-1)} onZoomOff={onLeave} />
+            <GalleryArrow dir={1} label="Next photo" onClick={() => step(1)} onZoomOff={onLeave} />
+            <span
+              aria-live="polite"
+              className="pointer-events-none absolute right-4 top-4 z-10 rounded-full bg-white/85 px-2.5 py-1 text-xs font-semibold tabular-nums text-ink shadow-sm backdrop-blur-sm"
+            >
+              {active + 1} / {p.images.length}
+            </span>
+          </>
+        )}
+        {many && touch && (
+          <div className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center gap-1.5" aria-hidden="true">
+            {p.images.map((src, i) => (
+              <span key={src} className={`h-1.5 rounded-full bg-ink/70 transition-all duration-300 ${i === active ? "w-5" : "w-1.5 opacity-40"}`} />
+            ))}
+          </div>
+        )}
       </div>
-      {p.images.length > 1 && (
-        <div className="flex gap-3" role="group" aria-label="Product images">
+      {many && (
+        <div ref={thumbs} className="-m-1 flex gap-2.5 overflow-x-auto p-1 [scrollbar-width:none] sm:gap-3" role="group" aria-label="Product images">
           {p.images.map((src, i) => (
             <button
               key={src}
               type="button"
-              onClick={() => setActive(i)}
-              aria-label={`Show ${viewLabels[i]?.toLowerCase() ?? `image ${i + 1}`}`}
+              onClick={() => go(i)}
+              aria-label={`Show ${imageLabel(p, i).toLowerCase()}`}
               aria-pressed={active === i}
-              className={`overflow-hidden rounded-xl bg-sand transition-shadow ${
-                active === i ? "ring-2 ring-blue ring-offset-2" : "opacity-80 hover:opacity-100"
+              className={`shrink-0 overflow-hidden rounded-2xl bg-cloud transition-[box-shadow,opacity,transform] duration-300 hover:-translate-y-0.5 ${
+                active === i ? "ring-2 ring-gold ring-offset-2" : "opacity-70 hover:opacity-100"
               }`}
             >
-              <Image src={src} alt="" width={160} height={160} className="h-20 w-20 object-contain sm:h-24 sm:w-24" />
+              <Img src={src} alt="" sizes="96px" className="h-16 w-16 object-cover sm:h-20 sm:w-20 lg:h-24 lg:w-24" />
             </button>
           ))}
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * Round "previous / next" button on the main photo. Always shown on phones; on larger screens it
+ * slides in from its edge when the photo is hovered (or when it has keyboard focus).
+ */
+function GalleryArrow({ dir, label, onClick, onZoomOff }: { dir: 1 | -1; label: string; onClick: () => void; onZoomOff: () => void }) {
+  const Icon = dir === 1 ? ChevronRight : ChevronLeft;
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      onClick={onClick}
+      // the magnifier follows the mouse over the photo: switch it off while over the button
+      onPointerMove={(e) => {
+        e.stopPropagation();
+        onZoomOff();
+      }}
+      className={`group/arrow absolute top-1/2 z-10 grid h-10 w-10 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-white/90 text-ink shadow-[0_8px_24px_-10px_rgb(10_21_39/0.5)] ring-1 ring-black/5 backdrop-blur-sm transition-[opacity,translate,scale,background-color,color] duration-300 ease-out-soft hover:scale-110 hover:bg-navy hover:text-white active:scale-95 sm:h-11 sm:w-11 ${
+        dir === 1 ? "right-3 sm:right-4" : "left-3 sm:left-4"
+      } [@media(pointer:fine)]:opacity-0 [@media(pointer:fine)]:group-hover/gallery:translate-x-0 [@media(pointer:fine)]:group-hover/gallery:opacity-100 [@media(pointer:fine)]:group-focus-within/gallery:translate-x-0 [@media(pointer:fine)]:group-focus-within/gallery:opacity-100 ${
+        dir === 1 ? "[@media(pointer:fine)]:translate-x-3" : "[@media(pointer:fine)]:-translate-x-3"
+      }`}
+    >
+      <Icon
+        size={22}
+        strokeWidth={2.2}
+        className={`transition-transform duration-300 ease-out-soft ${dir === 1 ? "group-hover/arrow:translate-x-0.5" : "group-hover/arrow:-translate-x-0.5"}`}
+      />
+    </button>
   );
 }

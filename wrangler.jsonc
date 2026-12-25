@@ -1,0 +1,17 @@
+// Cloudflare Workers (static assets) deploy for the TEST copy:
+//   npx wrangler@4 login         (once: opens the browser to sign in to Cloudflare)
+//   npm run deploy:preview       (builds the hidden test copy, then uploads /out)
+// It serves https://everonpk.afaqnoor-dev.workers.dev ("everonpk" Worker on the afaqnoor-dev account subdomain).
+{
+  "name": "everonpk",
+  "compatibility_date": "2025-09-01",
+  // only the one address above; no extra per-version preview addresses
+  "preview_urls": false,
+  "assets": {
+    "directory": "./out",
+    // /shop → /shop/ and /shop/ → shop/index.html, matching the static export
+    "html_handling": "auto-trailing-slash",
+    // unknown paths get the branded out/404.html
+    "not_found_handling": "404-page"
+  }
+}
