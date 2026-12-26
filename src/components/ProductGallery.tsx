@@ -13,6 +13,8 @@ import { ChevronLeft, ChevronRight } from "./Icons";
 export function ProductGallery({ p }: { p: Product }) {
   const [[active, direction], setActive] = useState<[number, number]>([0, 0]);
   const zoom = useRef<HTMLDivElement>(null);
+  const frame = useRef<HTMLDivElement>(null);
+  const tiltFrame = useRef(0);
   const touch = useMediaQuery("(pointer: coarse)");
   const many = p.images.length > 1;
 
@@ -37,22 +39,65 @@ export function ProductGallery({ p }: { p: Product }) {
     }
   }, [active]);
 
-  // magnifier that follows the mouse
+  /**
+   * 3D tilt: the photo leans towards the pointer (the mouse, or a finger held on it), lifts a little,
+   * and a soft highlight follows it. The values go to CSS variables (see .tilt-frame in globals.css),
+   * once per frame, so React never re-renders for it. Off for visitors who ask for reduced motion.
+   */
+  const tilt = (x: number, y: number) => {
+    const el = frame.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    cancelAnimationFrame(tiltFrame.current);
+    tiltFrame.current = requestAnimationFrame(() => {
+      const r = el.getBoundingClientRect();
+      const px = Math.min(1, Math.max(0, (x - r.left) / r.width));
+      const py = Math.min(1, Math.max(0, (y - r.top) / r.height));
+      el.dataset.tilt = "";
+      el.style.setProperty("--rx", `${((0.5 - py) * 12).toFixed(2)}deg`);
+      el.style.setProperty("--ry", `${((px - 0.5) * 12).toFixed(2)}deg`);
+      el.style.setProperty("--gx", `${(px * 100).toFixed(1)}%`);
+      el.style.setProperty("--gy", `${(py * 100).toFixed(1)}%`);
+      // the shadow falls away from the side that lifts
+      el.style.setProperty("--sx", `${((0.5 - px) * 28).toFixed(1)}px`);
+      el.style.setProperty("--sy", `${(18 + (0.5 - py) * 20).toFixed(1)}px`);
+    });
+  };
+  const untilt = () => {
+    cancelAnimationFrame(tiltFrame.current);
+    const el = frame.current;
+    if (!el) return;
+    delete el.dataset.tilt;
+    el.style.setProperty("--rx", "0deg");
+    el.style.setProperty("--ry", "0deg");
+  };
+  useEffect(() => () => cancelAnimationFrame(tiltFrame.current), []);
+
+  // magnifier that follows the mouse, plus the tilt (a finger tilts only while it is held down)
   const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType !== "mouse" || !zoom.current) return;
+    if (e.pointerType !== "mouse") {
+      if (e.buttons) tilt(e.clientX, e.clientY);
+      return;
+    }
+    tilt(e.clientX, e.clientY);
+    if (!zoom.current) return;
     const r = e.currentTarget.getBoundingClientRect();
     zoom.current.style.transformOrigin = `${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`;
     zoom.current.style.transform = "scale(1.85)";
   };
   const onLeave = () => {
+    untilt();
     if (zoom.current) zoom.current.style.transform = "";
   };
 
   return (
     <div className="flex flex-col gap-3 lg:sticky lg:top-24">
       <div
-        className="group/gallery relative overflow-hidden rounded-[2rem] bg-cloud outline-none focus-visible:ring-2 focus-visible:ring-gold lg:cursor-zoom-in"
+        ref={frame}
+        className="tilt-frame group/gallery relative overflow-hidden rounded-[2rem] bg-cloud outline-none focus-visible:ring-2 focus-visible:ring-gold lg:cursor-zoom-in"
         onPointerMove={onMove}
+        onPointerDown={(e) => e.pointerType !== "mouse" && tilt(e.clientX, e.clientY)}
+        onPointerUp={(e) => e.pointerType !== "mouse" && untilt()}
+        onPointerCancel={untilt}
         onPointerLeave={onLeave}
         tabIndex={many ? 0 : undefined}
         role={many ? "region" : undefined}
@@ -99,6 +144,7 @@ export function ProductGallery({ p }: { p: Product }) {
             </div>
           </div>
         </Morph>
+        <span aria-hidden="true" className="tilt-glare" />
         {many && (
           <>
             <GalleryArrow dir={-1} label="Previous photo" onClick={() => step(-1)} onZoomOff={onLeave} />
