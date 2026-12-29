@@ -8,12 +8,12 @@ import { absoluteImageUrl } from "@/lib/images";
 import { ProductGallery } from "@/components/ProductGallery";
 import { ProductActions } from "@/components/ProductActions";
 import { SplitWords } from "@/components/SplitWords";
-import { Price, ProductGrid } from "@/components/ProductCard";
+import { Price, ProductGrid, WaterBadge } from "@/components/ProductCard";
 import { Breadcrumbs, MobileViewAll, SectionHeader } from "@/components/Section";
 import { JsonLd } from "@/components/JsonLd";
 import { MobileBuyBar } from "@/components/MobileBuyBar";
 import Link from "next/link";
-import { CashIcon, CheckIcon, ChevronRight, GiftIcon, HeadsetIcon, ShieldIcon, TruckIcon } from "@/components/Icons";
+import { CashIcon, CheckIcon, ChevronRight, DropIcon, GiftIcon, HeadsetIcon, ShieldIcon, TruckIcon } from "@/components/Icons";
 
 export const dynamicParams = false;
 
@@ -115,10 +115,13 @@ export default async function ProductPage({ params }: Props) {
             </p>
           </div>
 
-          <p className={`mt-5 inline-flex items-center gap-2 text-sm font-semibold ${p.inStock ? "text-wa" : "text-sale"}`}>
-            <span className={`h-2 w-2 rounded-full ${p.inStock ? "bg-wa-bright" : "bg-sale"}`} />
-            {p.inStock ? "In stock, ready to ship" : "Sold out"}
-          </p>
+          <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+            <p className={`inline-flex items-center gap-2 text-sm font-semibold ${p.inStock ? "text-wa" : "text-sale"}`}>
+              <span className={`h-2 w-2 rounded-full ${p.inStock ? "bg-wa-bright" : "bg-sale"}`} />
+              {p.inStock ? "In stock, ready to ship" : "Sold out"}
+            </p>
+            {p.waterResistant && <WaterBadge size="md" />}
+          </div>
 
           <p className="mt-4 text-[1.0625rem] leading-relaxed text-ink-soft">{p.short}</p>
 
@@ -129,6 +132,15 @@ export default async function ProductPage({ params }: Props) {
               </li>
             ))}
           </ul>
+
+          {p.waterResistant && (
+            <p className="mt-5 flex items-start gap-2.5 rounded-2xl bg-[#e7f1fb] px-4 py-3 text-sm text-[#0f3d6b]">
+              <DropIcon size={19} strokeWidth={2} className="mt-0.5 shrink-0 text-[#155a9c]" />
+              <span>
+                <strong>Water resistant.</strong> Safe for hand washing, rain and splashes. Please take it off before swimming or a shower.
+              </span>
+            </p>
+          )}
 
           <div className="mt-7">
             <ProductActions p={p} />

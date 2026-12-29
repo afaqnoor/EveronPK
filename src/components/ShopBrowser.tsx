@@ -12,7 +12,7 @@ import { useDialog } from "@/lib/useDialog";
 import { useHydrated } from "@/lib/useHydrated";
 import { hasSearchTerms, searchProducts } from "@/lib/search";
 import { ProductCard } from "./ProductCard";
-import { CheckIcon, ChevronDown, CloseIcon, FilterIcon } from "./Icons";
+import { CheckIcon, ChevronDown, CloseIcon, DropIcon, FilterIcon } from "./Icons";
 
 type Sort = "featured" | "newest" | "price-asc" | "price-desc";
 type PriceBand = "all" | "under-2000" | "2000-3000" | "over-3000";
@@ -76,6 +76,9 @@ export function ShopBrowser({ items, showCategories = false }: { items: Product[
   // the "On sale" filter only shows when something in this list is on sale
   const anyOnSale = items.some((p) => p.compareAt !== undefined);
   const [inStockOnly, setInStockOnly] = useState(false);
+  const [waterOnly, setWaterOnly] = useState(false);
+  // the "Water resistant" filter only shows when something in this list is
+  const anyWater = items.some((p) => p.waterResistant);
   const [sheetOpen, setSheetOpen] = useState(false);
   const closeSheet = useCallback(() => setSheetOpen(false), []);
 
@@ -84,7 +87,7 @@ export function ShopBrowser({ items, showCategories = false }: { items: Product[
     const test = bands.find((b) => b.id === band)!.test;
     // with a search, the best matches come first (see lib/search.ts)
     const list = (searching ? searchProducts(items, q) : items).filter(
-      (p) => (cat === "all" || p.category === cat) && test(p.price) && (!saleOnly || p.compareAt !== undefined) && (!inStockOnly || p.inStock),
+      (p) => (cat === "all" || p.category === cat) && test(p.price) && (!saleOnly || p.compareAt !== undefined) && (!inStockOnly || p.inStock) && (!waterOnly || p.waterResistant),
     );
     const sorted = [...list];
     if (sort === "featured" && !searching) sorted.sort((a, b) => score(b) - score(a));
@@ -92,15 +95,16 @@ export function ShopBrowser({ items, showCategories = false }: { items: Product[
     if (sort === "price-asc") sorted.sort((a, b) => a.price - b.price);
     if (sort === "price-desc") sorted.sort((a, b) => b.price - a.price);
     return sorted;
-  }, [items, cat, band, saleOnly, inStockOnly, sort, q]);
+  }, [items, cat, band, saleOnly, inStockOnly, waterOnly, sort, q]);
 
   // filters counted on the phone "Filter & sort" button (the category has its own row above it)
-  const activeCount = Number(band !== "all") + Number(saleOnly) + Number(inStockOnly) + Number(sort !== "featured");
-  const filtersActive = band !== "all" || saleOnly || inStockOnly || (showCategories && cat !== "all");
+  const activeCount = Number(band !== "all") + Number(saleOnly) + Number(inStockOnly) + Number(waterOnly) + Number(sort !== "featured");
+  const filtersActive = band !== "all" || saleOnly || inStockOnly || waterOnly || (showCategories && cat !== "all");
   const reset = () => {
     setBand("all");
     setSaleOnly(false);
     setInStockOnly(false);
+    setWaterOnly(false);
     setCat("all");
   };
   const count = `${results.length} ${results.length === 1 ? "watch" : "watches"}`;
@@ -161,6 +165,12 @@ export function ShopBrowser({ items, showCategories = false }: { items: Product[
             {inStockOnly && <CheckIcon size={15} />}
             In stock
           </button>
+          {anyWater && (
+            <button type="button" className="chip min-h-11" aria-pressed={waterOnly} onClick={() => setWaterOnly((v) => !v)}>
+              {waterOnly ? <CheckIcon size={15} /> : <DropIcon size={15} />}
+              Water resistant
+            </button>
+          )}
           <AnimatePresence>
             {filtersActive && (
               <m.button
@@ -248,6 +258,12 @@ export function ShopBrowser({ items, showCategories = false }: { items: Product[
             {inStockOnly && <CheckIcon size={15} />}
             In stock
           </button>
+          {anyWater && (
+            <button type="button" aria-pressed={waterOnly} className="chip" onClick={() => setWaterOnly((v) => !v)}>
+              {waterOnly ? <CheckIcon size={15} /> : <DropIcon size={15} />}
+              Water resistant
+            </button>
+          )}
         </SheetGroup>
         <SheetGroup title="Sort by">
           {sorts.map((s) => (

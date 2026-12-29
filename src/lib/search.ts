@@ -28,6 +28,8 @@ const synonyms: Record<string, string> = {
   neela: "blue", nila: "blue",
   hara: "green", sabz: "green",
   laal: "red", lal: "red",
+  // water resistant
+  waterproof: "water", waterpack: "water", pani: "water", paani: "water", splash: "water", splashproof: "water", resistant: "water",
 };
 
 /** Words that don't narrow a search ("for", "ki", "wali"...). */
@@ -94,7 +96,7 @@ function wordsOf(p: Product) {
     w = {
       name: words(p.name),
       // "watch" so that "ghari" (or "watch") finds every watch
-      tags: words(`${p.colour} ${p.category} ${p.category === "couple" ? "pair" : ""} watch`),
+      tags: words(`${p.colour} ${p.category} ${p.category === "couple" ? "pair" : ""} watch ${p.waterResistant ? "water" : ""}`),
       // the longer texts only match whole words or their start: typos there find too much ("jora" → "couple" → "double")
       text: words(`${p.short} ${p.description} ${p.specs.map((s) => s.value).join(" ")}`),
     };

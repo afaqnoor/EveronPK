@@ -5,6 +5,7 @@ import { discountPercent, formatPrice } from "@/lib/format";
 import { site } from "@/config/site";
 import { imageEntry } from "@/lib/images";
 import { Img } from "./Img";
+import { DropIcon } from "./Icons";
 import { JsonLd } from "./JsonLd";
 import { QuickAdd } from "./QuickAdd";
 import { WishlistButton } from "./WishlistButton";
@@ -45,6 +46,20 @@ export function Badges({ p }: { p: Product }) {
       className={`pointer-events-none absolute left-2 top-2 z-10 rounded-full px-2 py-[0.3125rem] text-[0.6875rem] font-bold leading-none text-white sm:left-2.5 sm:top-2.5 sm:px-2.5 sm:py-1.5 sm:text-xs ${b.cls}`}
     >
       {b.label}
+    </span>
+  );
+}
+
+/** Blue "Water resistant" pill, on product cards and the product page. */
+export function WaterBadge({ size = "sm", className = "" }: { size?: "sm" | "md"; className?: string }) {
+  return (
+    <span
+      className={`inline-flex items-center gap-1 rounded-full bg-[#e7f1fb] font-semibold text-[#155a9c] ring-1 ring-[#155a9c]/15 ${
+        size === "md" ? "px-3 py-1 text-sm" : "px-2 py-0.5 text-[0.6875rem] sm:text-xs"
+      } ${className}`}
+    >
+      <DropIcon size={size === "md" ? 16 : 13} strokeWidth={2.2} className="shrink-0" />
+      Water resistant
     </span>
   );
 }
@@ -113,6 +128,7 @@ export function ProductCard({ p, priority = false, morph = true }: { p: Product;
           </Link>
         </h3>
         <p className="mt-0.5 truncate text-xs text-muted">{p.colour}</p>
+        {p.waterResistant && <WaterBadge className="mt-1.5 self-start" />}
         <div className="mt-auto flex items-center justify-between gap-2 pt-2.5">
           <Price price={p.price} compareAt={p.compareAt} />
           <QuickAdd slug={p.slug} name={p.name} disabled={!p.inStock} />

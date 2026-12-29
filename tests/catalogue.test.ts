@@ -23,6 +23,10 @@ describe("products", () => {
 
   for (const p of products) {
     describe(p.slug, () => {
+      it("says it is water resistant in its specs exactly when it is marked so", () => {
+        assert.equal(p.specs.some((s) => s.label === "Water resistance"), Boolean(p.waterResistant));
+      });
+
       it("has its text filled in", () => {
         for (const field of ["name", "colour", "short", "description"] as const) assert.ok(p[field].trim(), `${field} is empty`);
         assert.ok(p.highlights.length > 0, "no highlights");

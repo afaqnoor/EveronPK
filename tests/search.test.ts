@@ -34,6 +34,14 @@ describe("product search", () => {
     assert.ok(couple.length > 0 && couple.every((p) => p.category === "couple"));
   });
 
+  it("finds the water-resistant watches, in English and Roman Urdu", () => {
+    const water = products.filter((p) => p.waterResistant).map((p) => p.slug).sort();
+    assert.deepEqual(water, ["espresso", "meridian", "noir"]);
+    for (const q of ["waterproof", "water resistant", "pani wali ghari"]) {
+      assert.deepEqual(searchProducts(products, q).map((p) => p.slug).sort(), water, q);
+    }
+  });
+
   it("does not mix up men and women", () => {
     assert.ok(searchProducts(products, "men").every((p) => p.category === "men"));
   });

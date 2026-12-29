@@ -113,6 +113,9 @@ export const MapPinIcon = ({ size = 20, ...rest }: P) => (
 export const ShieldIcon = (p: P) => (
   <Svg {...p}><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.3 7.5 9.5 4.3-1.2 7.5-4.9 7.5-9.5V6L12 3Z" /><path d="m8.8 12 2.2 2.2 4.2-4.4" /></Svg>
 );
+export const DropIcon = (p: P) => (
+  <Svg {...p}><path d="M12 3.5c3 3.7 6 7.2 6 10.6a6 6 0 0 1-12 0c0-3.4 3-6.9 6-10.6Z" /><path d="M9.2 14.6a2.9 2.9 0 0 0 2.6 2.6" /></Svg>
+);
 export const HeadsetIcon = (p: P) => (
   <Svg {...p}><path d="M4 14v-2a8 8 0 0 1 16 0v2" /><rect x="3" y="13.5" width="4" height="6" rx="1.6" /><rect x="17" y="13.5" width="4" height="6" rx="1.6" /><path d="M19 19.5c0 1.2-1.6 2-4.5 2H12" /></Svg>
 );

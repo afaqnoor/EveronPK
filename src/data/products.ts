@@ -5,8 +5,10 @@
  * folder by folder on 2026-12-11), with the prices from "Product Price.txt". The names are Everon names chosen for the
  * site (the photos and the price list use other brands' names, which must not be used to sell
  * them). Descriptions and specs only state what the photos show; confirm them before launch.
- * Prices come from D:/Premium-Product-Studio/Male/Product Price.txt (updated 2026-12-11, all 34 watches),
- * matched to each folder by the brand name and dial in the photos. A watch marked PRICE MISSING would
+ * Prices: men's watches from Desktop/Watch_Price_List.txt (2026-12-29, which also marks the
+ * water-resistant ones as "WaterPack"); women's and couple sets from
+ * D:/Premium-Product-Studio/Male/Product Price.txt (2026-12-11). Each line is matched to its folder by
+ * the brand name and dial in the photos. A watch marked PRICE MISSING would
  * have a placeholder price; `npm run launch-check` fails while any remain.
  *
  * TEST PHOTOS: the photos in assets/images/products/test show other brands' names and logos
@@ -41,6 +43,8 @@ export type Product = {
   highlights: string[];
   specs: { label: string; value: string }[];
   inStock: boolean;
+  /** "WaterPack" in the price list: shown as a "Water resistant" badge, spec and shop filter. */
+  waterResistant?: boolean;
   addedOn: string; // ISO date, used for "New arrivals" sorting
 };
 
@@ -56,16 +60,17 @@ const whiteShots = ["Front view", "On the wrist", "Dial close-up", "Side angle",
 
 const quartz = { label: "Movement", value: "Quartz" };
 const box = { label: "In the box", value: "Watch, Everon gift box" };
+const water = { label: "Water resistance", value: "Water resistant: safe for hand washing and rain, not for swimming or showers" };
 const pairBox = { label: "In the box", value: "Both watches, Everon couple gift box" };
 
 export const products: Product[] = [
   // ── Men ──────────────────────────────────────────────────────────────
   {
-    // Male/Watch-01 · price list: Rs 3,000
+    // Male/Watch-01 · price list: "Rolex Oyster Perpetual Date Yacht-Master", Rs 2,450
     slug: "corsair",
     name: "Everon Corsair",
     category: "men",
-    price: 3000,
+    price: 2450,
     images: test("corsair", 6),
     imageLabels: whiteShots,
     badges: ["bestseller"],
@@ -84,11 +89,11 @@ export const products: Product[] = [
     addedOn: "2026-11-02",
   },
   {
-    // Male/Watch-02 · price list: Rs 3,000
+    // Male/Watch-02 · price list: "Rolex DateJust light blue dial", Rs 2,250
     slug: "celeste",
     name: "Everon Celeste",
     category: "men",
-    price: 3000,
+    price: 2250,
     images: test("celeste", 6),
     imageLabels: whiteShots,
     badges: ["bestseller"],
@@ -107,11 +112,11 @@ export const products: Product[] = [
     addedOn: "2026-10-28",
   },
   {
-    // Male/Watch-03 · price list: Rs 3,200
+    // Male/Watch-03 · price list: "Vokai", Rs 2,400, WaterPack
     slug: "noir",
     name: "Everon Noir",
     category: "men",
-    price: 3200,
+    price: 2400,
     images: test("noir", 6),
     imageLabels: whiteShots,
     badges: [],
@@ -125,17 +130,19 @@ export const products: Product[] = [
       quartz,
       { label: "Dial", value: "Black sunburst, date window" },
       { label: "Strap", value: "Black link bracelet, fold-over clasp" },
+      water,
       box,
     ],
+    waterResistant: true,
     inStock: true,
     addedOn: "2026-10-20",
   },
   {
-    // Male/Watch-04 · price list: Rs 2,800
+    // Male/Watch-04 · price list: "Hublot Green Dial", Rs 2,350
     slug: "verdant-chrono",
     name: "Everon Verdant Chronograph",
     category: "men",
-    price: 2800,
+    price: 2350,
     images: test("verdant-chrono", 6),
     imageLabels: whiteShots,
     badges: ["new"],
@@ -154,11 +161,11 @@ export const products: Product[] = [
     addedOn: "2026-12-09",
   },
   {
-    // Male/Watch-05 · price list: Rs 3,000
+    // Male/Watch-05 · price list: "Alpha Time", Rs 2,600
     slug: "sovereign",
     name: "Everon Sovereign",
     category: "men",
-    price: 3000,
+    price: 2600,
     images: test("sovereign", 5),
     imageLabels: ["Front view", "In the studio", "Dial close-up", "Side angle", "Case back and clasp"],
     badges: ["bestseller"],
@@ -178,11 +185,11 @@ export const products: Product[] = [
     addedOn: "2026-10-12",
   },
   {
-    // Male/Watch-06 · price list: Rs 2,800
+    // Male/Watch-06 · price list: "Feiwo", Rs 2,550
     slug: "aurum",
     name: "Everon Aurum",
     category: "men",
-    price: 2800,
+    price: 2550,
     images: test("aurum", 5),
     imageLabels: ["Front view", "On the wrist", "Dial close-up", "Side angle", "In the studio"],
     badges: [],
@@ -201,11 +208,11 @@ export const products: Product[] = [
     addedOn: "2026-09-30",
   },
   {
-    // Male/Watch-07 · price list: Rs 3,000
+    // Male/Watch-07 · price list: "Ticarto", Rs 2,650, WaterPack
     slug: "espresso",
     name: "Everon Espresso",
     category: "men",
-    price: 3000,
+    price: 2650,
     images: test("espresso", 4),
     imageLabels: ["Front view", "On the wrist", "In the studio", "Case back and clasp"],
     badges: [],
@@ -218,17 +225,19 @@ export const products: Product[] = [
       { label: "Case", value: "Steel with a black octagonal bezel" },
       { label: "Dial", value: "Brown sunburst, date window" },
       { label: "Strap", value: "Steel bracelet, fold-over clasp" },
+      water,
       box,
     ],
+    waterResistant: true,
     inStock: true,
     addedOn: "2026-09-24",
   },
   {
-    // Male/Watch-08 · price list: Rs 3,200
+    // Male/Watch-08 · price list: "Vokai Double Dial black and light blue", Rs 2,700, WaterPack
     slug: "meridian",
     name: "Everon Meridian",
     category: "men",
-    price: 3200,
+    price: 2700,
     images: test("meridian", 6),
     imageLabels: ["On display", "Worn with a shirt", "Side angle", "On a pedestal", "On the wrist", "Case back and clasp"],
     badges: [],
@@ -241,13 +250,15 @@ export const products: Product[] = [
       { label: "Case", value: "Round, steel" },
       { label: "Dial", value: "Twin dials: black with Roman numerals, light blue with Arabic numerals" },
       { label: "Strap", value: "Steel bracelet, fold-over clasp" },
+      water,
       box,
     ],
+    waterResistant: true,
     inStock: true,
     addedOn: "2026-10-05",
   },
   {
-    // Male/Watch-09 · price list: Rs 3,800
+    // Male/Watch-09 · price list: "Rolex Oyster Perpetual Chronograph", Rs 3,800
     slug: "sienna-chrono",
     name: "Everon Sienna Chronograph",
     category: "men",
@@ -270,7 +281,7 @@ export const products: Product[] = [
     addedOn: "2026-12-09",
   },
   {
-    // Male/Watch-10 · price list: "Hublot Grey", Rs 1,900
+    // Male/Watch-10 · price list: "Grey watch, belt and dial", Rs 1,900
     slug: "graphite-skeleton",
     name: "Everon Graphite Skeleton",
     category: "men",
@@ -293,11 +304,11 @@ export const products: Product[] = [
     addedOn: "2026-11-18",
   },
   {
-    // Male/Watch-11 · price list: "DateJust Blue Dial", Rs 2,500
+    // Male/Watch-11 · price list: "Rolex DateJust dark blue dial", Rs 2,250
     slug: "admiral",
     name: "Everon Admiral",
     category: "men",
-    price: 2500,
+    price: 2250,
     images: test("admiral", 5),
     imageLabels: ["Front view", "On the wrist", "On slate", "Side view", "Flat lay"],
     badges: [],
@@ -316,11 +327,11 @@ export const products: Product[] = [
     addedOn: "2026-10-16",
   },
   {
-    // Male/Watch-12 · price list: "Rolex Oyster Perpetual" (Day-Date dial), Rs 2,600
+    // Male/Watch-12 · price list: "Rolex Oyster Perpetual with showing date" (Day-Date dial), Rs 2,300
     slug: "regent",
     name: "Everon Regent",
     category: "men",
-    price: 2600,
+    price: 2300,
     images: test("regent", 6),
     imageLabels: studio,
     badges: [],
@@ -339,11 +350,11 @@ export const products: Product[] = [
     addedOn: "2026-11-10",
   },
   {
-    // Male/Watch-13 · price list: "Flat Green Dial", Rs 3,000
+    // Male/Watch-13 · price list: "Dark green dial and grey steel belt", Rs 2,650
     slug: "jade",
     name: "Everon Jade",
     category: "men",
-    price: 3000,
+    price: 2650,
     images: test("jade", 6),
     imageLabels: studio,
     badges: [],
@@ -362,11 +373,11 @@ export const products: Product[] = [
     addedOn: "2026-11-06",
   },
   {
-    // Male/Watch-14 · price list: Rs 1,500
+    // Male/Watch-14 · price list: "Auliter", Rs 1,200
     slug: "phantom",
     name: "Everon Phantom",
     category: "men",
-    price: 1500,
+    price: 1200,
     images: test("phantom", 6),
     imageLabels: studio,
     badges: ["new"],
