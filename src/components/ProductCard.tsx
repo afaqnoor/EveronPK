@@ -83,6 +83,10 @@ export function ProductCard({ p, priority = false, morph = true }: { p: Product;
   return (
     <article
       data-reveal
+      data-item={p.slug}
+      data-item-name={p.name}
+      data-item-price={p.price}
+      data-item-category={p.category}
       className="group relative flex h-full flex-col rounded-2xl border border-line bg-white p-2 shadow-[0_1px_2px_rgb(15_26_46/0.04),0_14px_34px_-26px_rgb(15_26_46/0.35)] transition-[box-shadow,translate] duration-500 ease-out-soft hover:-translate-y-1 hover:shadow-[0_1px_2px_rgb(15_26_46/0.04),0_24px_44px_-24px_rgb(15_26_46/0.38)] sm:p-3"
     >
       {/* the photo sits inside a soft grey panel, clear of the label and heart in its top corners */}

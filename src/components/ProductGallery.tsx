@@ -9,6 +9,7 @@ import { useMediaQuery } from "@/lib/useMediaQuery";
 import { Img } from "./Img";
 import { Badges, Morph } from "./ProductCard";
 import { ChevronLeft, ChevronRight } from "./Icons";
+import { track } from "@/lib/analytics";
 
 export function ProductGallery({ p }: { p: Product }) {
   const [[active, direction], setActive] = useState<[number, number]>([0, 0]);
@@ -20,13 +21,15 @@ export function ProductGallery({ p }: { p: Product }) {
 
   const thumbs = useRef<HTMLDivElement>(null);
 
-  /** Shows image i. `dir` is the way it slides in (1 = from the right); by default, the way the index moves. */
-  const go = (i: number, dir?: number) => {
+  /** Shows image i. `dir` is the way it slides in (1 = from the right); by default, the way the index moves. `how` is for analytics. */
+  const go = (i: number, dir?: number, how = "thumbnail") => {
     const next = (i + p.images.length) % p.images.length;
-    if (next !== active) setActive([next, dir ?? (next > active ? 1 : -1)]);
+    if (next === active) return;
+    setActive([next, dir ?? (next > active ? 1 : -1)]);
+    track("gallery_photo", { item_id: p.slug, photo: next + 1, of: p.images.length, method: how });
   };
   // the arrows wrap round (last → first), and still slide the way the arrow points
-  const step = (dir: 1 | -1) => go(active + dir, dir);
+  const step = (dir: 1 | -1, how = "arrow") => go(active + dir, dir, how);
 
   // keep the chosen thumbnail in view when there are more than fit (Frost has 12)
   useEffect(() => {
@@ -93,6 +96,7 @@ export function ProductGallery({ p }: { p: Product }) {
     <div className="flex flex-col gap-3 lg:sticky lg:top-24">
       <div
         ref={frame}
+        data-area="gallery"
         className="tilt-frame group/gallery relative overflow-hidden rounded-[2rem] bg-cloud outline-none focus-visible:ring-2 focus-visible:ring-gold lg:cursor-zoom-in"
         onPointerMove={onMove}
         onPointerDown={(e) => e.pointerType !== "mouse" && tilt(e.clientX, e.clientY)}
@@ -104,8 +108,8 @@ export function ProductGallery({ p }: { p: Product }) {
         aria-roledescription={many ? "carousel" : undefined}
         aria-label={many ? `${p.name} photos` : undefined}
         onKeyDown={(e) => {
-          if (e.key === "ArrowRight") step(1);
-          else if (e.key === "ArrowLeft") step(-1);
+          if (e.key === "ArrowRight") step(1, "keyboard");
+          else if (e.key === "ArrowLeft") step(-1, "keyboard");
           else return;
           e.preventDefault();
         }}
@@ -127,8 +131,8 @@ export function ProductGallery({ p }: { p: Product }) {
                   dragSnapToOrigin
                   dragElastic={0.25}
                   onDragEnd={(_, info) => {
-                    if (info.offset.x < -50) go(active + 1);
-                    else if (info.offset.x > 50) go(active - 1);
+                    if (info.offset.x < -50) go(active + 1, undefined, "swipe");
+                    else if (info.offset.x > 50) go(active - 1, undefined, "swipe");
                   }}
                 >
                   <Img

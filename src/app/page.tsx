@@ -102,7 +102,7 @@ const stageBox = "left-[8%] right-[8%] top-[2%] aspect-square lg:inset-0 lg:aspe
 
 function Hero() {
   return (
-    <section aria-roledescription="carousel" aria-label="Featured watches" className="relative isolate overflow-hidden bg-[#f4f4f8] lg:-mt-[var(--header-h)]">
+    <section data-area="home_hero" aria-roledescription="carousel" aria-label="Featured watches" className="relative isolate overflow-hidden bg-[#f4f4f8] lg:-mt-[var(--header-h)]">
       {/* soft light on the left half */}
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(55%_75%_at_22%_45%,#ffffff,transparent_72%)]" />
 
@@ -200,7 +200,7 @@ function Categories() {
     { href: "/collections/bestsellers", label: "Bestsellers", img: showcase.categories.bestsellers },
   ];
   return (
-    <section className="container-x pt-8 sm:pt-10">
+    <section data-area="home_categories" className="container-x pt-8 sm:pt-10">
       <SectionHeader align="lined" title="Shop by Category" />
       <ul className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
         {tiles.map((t) => (
@@ -238,7 +238,7 @@ function Categories() {
 function Featured() {
   const items = showcase.featured.map(getProduct).filter((p) => p !== undefined);
   return (
-    <section className="container-x pt-10 sm:pt-12">
+    <section data-area="home_featured" className="container-x pt-10 sm:pt-12">
       <SectionHeader align="lined" title="Featured Products" />
       <ProductGrid items={items} cols="lg:grid-cols-4" />
     </section>
@@ -252,7 +252,7 @@ function SaleBanner() {
   const best = Math.max(0, ...products.map((p) => discountPercent(p.price, p.compareAt)));
   if (!best) return null;
   return (
-    <section className="mx-auto w-full max-w-[88rem] px-3 pt-10 sm:px-4 sm:pt-12">
+    <section data-area="home_sale_banner" className="mx-auto w-full max-w-[88rem] px-3 pt-10 sm:px-4 sm:pt-12">
       <div data-reveal="scale" className="relative isolate grid overflow-hidden rounded-2xl bg-navy-deep text-white lg:min-h-[16.5rem] lg:grid-cols-2">
         <div className="relative h-60 sm:h-72 lg:h-auto">
           <Img
@@ -284,7 +284,7 @@ function SaleBanner() {
 
 function WhyChoose() {
   return (
-    <section className="container-x pt-12 sm:pt-14">
+    <section data-area="home_why_choose" className="container-x pt-12 sm:pt-14">
       <SectionHeader align="lined" title={`Why Choose ${site.name}?`} />
       <ul className="grid grid-cols-2 gap-y-9 lg:grid-cols-4">
         {perks.map(({ Icon, title, text }) => (
@@ -305,7 +305,7 @@ function WhyChoose() {
 
 function Newsletter() {
   return (
-    <section className="mx-auto w-full max-w-[88rem] px-3 pb-10 pt-10 sm:px-4 sm:pb-12 sm:pt-12">
+    <section data-area="home_newsletter" className="mx-auto w-full max-w-[88rem] px-3 pb-10 pt-10 sm:px-4 sm:pb-12 sm:pt-12">
       <div data-reveal className="relative isolate overflow-hidden rounded-2xl bg-navy-deep px-6 py-8 text-white sm:px-10 lg:flex lg:items-center lg:justify-between lg:gap-10 lg:py-7">
         <div aria-hidden="true" className="absolute inset-y-0 left-[38%] -z-10 hidden w-[30%] opacity-[0.13] lg:block">
           <Img src={showcase.newsletter} alt="" sizes="30vw" className="h-full w-full object-cover grayscale [mask-image:radial-gradient(closest-side,#000,transparent)]" />

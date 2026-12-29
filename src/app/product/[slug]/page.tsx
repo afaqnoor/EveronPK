@@ -98,7 +98,7 @@ export default async function ProductPage({ params }: Props) {
         />
       </div>
 
-      <section className="container-x grid gap-8 py-6 lg:grid-cols-2 lg:gap-14 lg:py-10">
+      <section data-area="product" className="container-x grid gap-8 py-6 lg:grid-cols-2 lg:gap-14 lg:py-10">
         <ProductGallery p={p} />
 
         <div>
@@ -195,7 +195,7 @@ export default async function ProductPage({ params }: Props) {
         </div>
       </section>
 
-      <section className="container-x py-14 sm:py-20">
+      <section data-area="related_products" className="container-x py-14 sm:py-20">
         <SectionHeader eyebrow="You may also like" title="More from *Everon*" link={{ href: `/collections/${p.category}`, label: `All ${cat.title.toLowerCase()}` }} />
         <ProductGrid items={related(p)} />
         <MobileViewAll href={`/collections/${p.category}`} label={`All ${cat.title.toLowerCase()}`} />

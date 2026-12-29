@@ -60,6 +60,7 @@ export const site = {
   analytics: {
     ga4: "" as string, // Google Analytics 4 measurement ID, e.g. "G-XXXXXXXXXX"
     metaPixel: "" as string, // Meta (Facebook/Instagram) Pixel ID, digits only
+    clarity: "" as string, // Microsoft Clarity project ID (heatmaps and session recordings), e.g. "abc123xyz9"
   },
   verification: {
     google: "" as string, // Google Search Console HTML-tag verification code

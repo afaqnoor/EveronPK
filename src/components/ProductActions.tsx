@@ -6,6 +6,7 @@ import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 import type { Product } from "@/data/products";
 import { cart } from "@/lib/cart";
+import { itemOf, track } from "@/lib/analytics";
 import { askAboutProduct, buyOnWhatsApp, waLink } from "@/lib/whatsapp";
 import { QtyStepper } from "./CartLineItem";
 import { BagIcon, ChatIcon, CheckIcon, WhatsAppIcon } from "./Icons";
@@ -14,6 +15,11 @@ export function ProductActions({ p }: { p: Product }) {
   const router = useRouter();
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
+
+  // analytics: someone looked at this watch
+  useEffect(() => {
+    track("view_item", { value: p.price, items: [itemOf(p)] });
+  }, [p]);
 
   useEffect(() => {
     if (!added) return;
@@ -47,7 +53,7 @@ export function ProductActions({ p }: { p: Product }) {
           type="button"
           className={`btn flex-1 ${added ? "btn-wa" : "btn-primary"}`}
           onClick={() => {
-            cart.add(p.slug, qty);
+            cart.add(p.slug, qty, "product_page");
             setAdded(true);
           }}
         >

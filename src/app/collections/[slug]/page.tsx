@@ -33,7 +33,7 @@ export default async function CollectionPage({ params }: Props) {
     <>
       <PageHeader title={c.title} intro={c.blurb} crumbs={[{ href: "/", label: "Home" }, { href: "/shop", label: "Shop" }]} current={{ href: `/collections/${slug}` }} />
       <ItemListLd items={items} />
-      <section className="container-x py-8 sm:py-10">
+      <section data-area="collection" className="container-x py-8 sm:py-10">
         <ShopBrowser items={items} />
       </section>
     </>

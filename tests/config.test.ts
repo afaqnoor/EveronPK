@@ -3,7 +3,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, it } from "node:test";
 import { cities, site } from "@/config/site";
-import { analyticsIds } from "@/lib/analytics";
+import { analyticsBootScript, analyticsIds } from "@/lib/analytics";
 import { blankForm } from "@/lib/order";
 
 const root = path.resolve(import.meta.dirname, "..");
@@ -32,16 +32,31 @@ describe("store settings (src/config/site.ts)", () => {
     const checked = analyticsIds(site.analytics);
     assert.equal(checked.ga4, site.analytics.ga4.trim(), `GA4 ID "${site.analytics.ga4}" should look like G-XXXXXXXXXX`);
     assert.equal(checked.metaPixel, site.analytics.metaPixel.trim(), `Meta Pixel ID "${site.analytics.metaPixel}" should be digits only`);
+    assert.equal(checked.clarity, site.analytics.clarity.trim(), `Clarity ID "${site.analytics.clarity}" should be lowercase letters and digits`);
   });
 });
 
 describe("analyticsIds", () => {
   it("keeps IDs in the right format", () => {
-    assert.deepEqual(analyticsIds({ ga4: " G-AB12CD34EF ", metaPixel: "123456789012345" }), { ga4: "G-AB12CD34EF", metaPixel: "123456789012345" });
+    assert.deepEqual(analyticsIds({ ga4: " G-AB12CD34EF ", metaPixel: "123456789012345" }), { ga4: "G-AB12CD34EF", metaPixel: "123456789012345", clarity: "" });
   });
   it("drops anything else, so nothing can be injected into the analytics scripts", () => {
     for (const ga4 of ["UA-1234-1", "g-ab12", "G-AB12');alert(1);//", "G-AB 12"]) assert.equal(analyticsIds({ ga4, metaPixel: "" }).ga4, "", ga4);
     for (const metaPixel of ["12ab34", "1234');x('", "12"]) assert.equal(analyticsIds({ ga4: "", metaPixel }).metaPixel, "", metaPixel);
+    assert.equal(analyticsIds({ ga4: "", metaPixel: "", clarity: " abc123xyz9 " }).clarity, "abc123xyz9");
+    for (const clarity of ['abc");alert(1);//', "ABC 123", "ab"]) assert.equal(analyticsIds({ ga4: "", metaPixel: "", clarity }).clarity, "", clarity);
+  });
+});
+
+describe("analyticsBootScript", () => {
+  it("is empty while no analytics ID is set", () => {
+    assert.equal(analyticsBootScript({ ga4: "", metaPixel: "123456789", clarity: "" }), "");
+  });
+  it("sets up the GA4 and Clarity queues with only well-formed IDs", () => {
+    const js = analyticsBootScript({ ga4: "G-AB12CD34EF", metaPixel: "", clarity: "abc123xyz9" });
+    assert.ok(js.includes("gtag('config','G-AB12CD34EF')"));
+    assert.ok(js.includes("window.clarity"));
+    assert.equal(analyticsBootScript({ ga4: "G-AB');alert(1);//", metaPixel: "", clarity: "" }), "");
   });
 });
 
@@ -64,6 +79,8 @@ describe("security headers", () => {
   it("allows the analytics scripts the site can load", () => {
     assert.ok(fromHeaders?.includes("https://www.googletagmanager.com"));
     assert.ok(fromHeaders?.includes("https://connect.facebook.net"));
+    assert.ok(fromHeaders?.includes("https://www.clarity.ms"), "Clarity script");
+    assert.ok(fromHeaders?.includes("https://*.clarity.ms"), "Clarity data");
   });
 });
 

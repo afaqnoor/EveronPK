@@ -21,7 +21,7 @@ export default function ShopPage() {
         current={{ href: "/shop" }}
       />
       <ItemListLd items={products} />
-      <section className="container-x py-8 sm:py-10">
+      <section data-area="shop" className="container-x py-8 sm:py-10">
         <ShopBrowser items={products} showCategories />
       </section>
     </>

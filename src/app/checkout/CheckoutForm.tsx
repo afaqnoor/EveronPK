@@ -20,7 +20,7 @@ import {
   type CustomerForm as Form,
   type FormErrors as Errors,
 } from "@/lib/order";
-import { track } from "@/lib/analytics";
+import { itemOf, track } from "@/lib/analytics";
 import { ArrowRight, CheckIcon, WhatsAppIcon } from "@/components/Icons";
 import { Img } from "@/components/Img";
 
@@ -48,10 +48,7 @@ export function CheckoutForm() {
   useEffect(() => {
     if (checkoutTracked.current || !s.items.length) return;
     checkoutTracked.current = true;
-    track("begin_checkout", {
-      value: s.total,
-      items: s.items.map((i) => ({ id: i.slug, name: i.product.name, price: i.product.price, quantity: i.qty })),
-    });
+    track("begin_checkout", { value: s.total, items: s.items.map((i) => itemOf(i.product, i.qty)) });
   }, [s]);
 
   if (!hydrated) return <div className="h-96 animate-pulse rounded-2xl bg-mist" aria-label="Loading checkout" />;
@@ -87,6 +84,7 @@ export function CheckoutForm() {
     setErrors(errs);
     const first = Object.keys(errs)[0];
     if (first) {
+      track("checkout_error", { fields: Object.keys(errs).join(","), count: Object.keys(errs).length });
       document.getElementById(`${uid}-${first}`)?.focus();
       return;
     }
@@ -100,10 +98,9 @@ export function CheckoutForm() {
       /* storage blocked: the details just aren't remembered for next time */
     }
     window.open(link, "_blank", "noopener,noreferrer");
-    track("generate_lead", {
-      value: s.total,
-      items: s.items.map((i) => ({ id: i.slug, name: i.product.name, price: i.product.price, quantity: i.qty })),
-    });
+    const items = s.items.map((i) => itemOf(i.product, i.qty));
+    track("generate_lead", { value: s.total, items });
+    track("purchase", { transaction_id: ref, value: s.total, shipping: s.delivery, items, payment_type: f.payment, city: f.city === "Other" ? "Other" : f.city });
     setPlaced({ orderId: ref, link, total: s.total });
     cart.clear();
   };
@@ -126,7 +123,7 @@ export function CheckoutForm() {
   );
 
   return (
-    <form noValidate onSubmit={onSubmit} className="grid gap-10 lg:grid-cols-[1fr_24rem] lg:gap-14">
+    <form noValidate onSubmit={onSubmit} data-area="checkout" data-clarity-mask="true" className="grid gap-10 lg:grid-cols-[1fr_24rem] lg:gap-14">
       <div className="space-y-10">
         <div className="flex items-start gap-3 rounded-2xl bg-cream p-4 text-sm text-ink-soft sm:p-5">
           <WhatsAppIcon size={22} className="mt-0.5 shrink-0 text-wa" />
@@ -213,7 +210,15 @@ export function CheckoutForm() {
                   f.payment === p.id ? "border-gold bg-cream/60" : "border-line hover:border-ink-soft"
                 }`}
               >
-                <input type="radio" name="payment" value={p.id} checked={f.payment === p.id} onChange={() => set("payment", p.id)} className="mt-1 h-4 w-4 accent-navy" />
+                <input
+                  type="radio"
+                  name="payment"
+                  value={p.id}
+                  checked={f.payment === p.id}
+                  onChange={() => {
+                    set("payment", p.id);
+                    track("add_payment_info", { payment_type: p.id, value: s.total, items: s.items.map((i) => itemOf(i.product, i.qty)) });
+                  }} className="mt-1 h-4 w-4 accent-navy" />
                 <span>
                   <span className="block font-semibold">{p.label}</span>
                   <span className="block text-sm text-muted">{p.note}</span>

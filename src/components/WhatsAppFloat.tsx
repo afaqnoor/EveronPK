@@ -4,6 +4,7 @@ import { WhatsAppIcon } from "./Icons";
 export function WhatsAppFloat() {
   return (
     <a
+      data-area="whatsapp_float"
       href={generalEnquiry()}
       target="_blank"
       rel="noopener noreferrer"

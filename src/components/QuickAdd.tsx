@@ -21,7 +21,7 @@ export function QuickAdd({ slug, name, disabled, className = "" }: { slug: strin
     <button
       type="button"
       onClick={() => {
-        cart.add(slug);
+        cart.add(slug, 1, "product_card");
         setAdded(true);
       }}
       aria-label={`Add ${name} to cart`}

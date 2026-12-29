@@ -8,6 +8,9 @@ import { CartDrawer } from "@/components/CartDrawer";
 import { WhatsAppFloat } from "@/components/WhatsAppFloat";
 import { Analytics } from "@/components/Analytics";
 import { EARLY_TAPS_SCRIPT, HydrationReady } from "@/components/HydrationReady";
+import { analyticsBootScript } from "@/lib/analytics";
+
+const analyticsBoot = analyticsBootScript(site.analytics);
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { ScrollEffects } from "@/components/motion/ScrollEffects";
@@ -65,6 +68,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         {/* holds on to button taps made before the page's JavaScript is ready (see HydrationReady.tsx) */}
         <script dangerouslySetInnerHTML={{ __html: EARLY_TAPS_SCRIPT }} />
+        {/* analytics queues, so early events wait for the scripts (empty until an ID is set) */}
+        {analyticsBoot && <script dangerouslySetInnerHTML={{ __html: analyticsBoot }} />}
       </head>
       <body className="flex min-h-dvh flex-col">
         <MotionProvider>

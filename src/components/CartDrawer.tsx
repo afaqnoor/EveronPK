@@ -10,6 +10,7 @@ import { CART_ADDED_EVENT, OPEN_CART_EVENT, useCart } from "@/lib/cart";
 import { formatPrice } from "@/lib/format";
 import { useScrollLock } from "@/lib/scroll-lock";
 import { useDialog } from "@/lib/useDialog";
+import { itemOf, track } from "@/lib/analytics";
 import { BagIcon, CheckIcon, CloseIcon, TruckIcon } from "./Icons";
 import { CartLineItem } from "./CartLineItem";
 
@@ -39,6 +40,13 @@ export function CartDrawer() {
   useScrollLock(open);
   useDialog(panel, open, close, closeRef);
 
+  // analytics: the cart was looked at
+  useEffect(() => {
+    if (open) track("view_cart", { value: subtotal, items: items.map((i) => itemOf(i.product, i.qty)), area: "cart_drawer" });
+    // only when it opens, not on every change inside it
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
   const remaining = site.shipping.freeOver - subtotal;
   const progress = Math.min(100, (subtotal / site.shipping.freeOver) * 100);
 
@@ -56,6 +64,7 @@ export function CartDrawer() {
           />
           <m.aside
             ref={panel}
+            data-area="cart_drawer"
             role="dialog"
             aria-modal="true"
             aria-label="Your cart"

@@ -49,6 +49,7 @@ export function MobileBuyBar({ p }: { p: Product }) {
     <AnimatePresence>
       {show && (
         <m.div
+          data-area="buy_bar"
           className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/90 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-12px_30px_-20px_rgb(11_17_36/0.4)] backdrop-blur-xl lg:hidden"
           initial={{ y: "110%" }}
           animate={{ y: 0 }}
@@ -63,7 +64,7 @@ export function MobileBuyBar({ p }: { p: Product }) {
               <span className="block truncate text-sm font-semibold">{p.name}</span>
               <span className={`block text-sm font-bold ${p.compareAt ? "text-sale" : ""}`}>{formatPrice(p.price)}</span>
             </span>
-            <button type="button" className="btn btn-primary min-h-11 px-5" aria-label={`Add ${p.name} to cart`} onClick={() => cart.add(p.slug)}>
+            <button type="button" className="btn btn-primary min-h-11 px-5" aria-label={`Add ${p.name} to cart`} onClick={() => cart.add(p.slug, 1, "buy_bar")}>
               <BagIcon size={18} /> Add
             </button>
           </div>

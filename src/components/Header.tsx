@@ -12,6 +12,7 @@ import { formatPrice } from "@/lib/format";
 import { EASE_OUT_SOFT } from "@/lib/motion";
 import { useScrollLock } from "@/lib/scroll-lock";
 import { searchProducts } from "@/lib/search";
+import { track } from "@/lib/analytics";
 import { useDialog } from "@/lib/useDialog";
 import { generalEnquiry } from "@/lib/whatsapp";
 import { useWishlist } from "@/lib/wishlist";
@@ -317,6 +318,15 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
   const matches = term ? searchProducts(products, term).slice(0, 5) : [];
   // shown when nothing matches, so the search never ends in a dead end
   const popular = products.filter((p) => p.badges.includes("bestseller") && p.inStock).slice(0, 3);
+
+  // analytics: what people search for (once they stop typing), and how many watches it found.
+  // Searches that find nothing show what customers want that the shop doesn't have.
+  const found = matches.length;
+  useEffect(() => {
+    if (term.length < 2) return;
+    const t = setTimeout(() => track("search", { search_term: term.toLowerCase().slice(0, 60), results: found, area: "header_search" }), 1200);
+    return () => clearTimeout(t);
+  }, [term, found]);
 
   return (
     <m.div

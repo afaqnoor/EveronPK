@@ -2,6 +2,7 @@
 
 import { getProduct } from "@/data/products";
 import { createLocalStore, useLocalStore } from "./local-store";
+import { itemOf, track } from "./analytics";
 
 /**
  * Wishlist ("saved watches"): the product slugs a visitor hearted, newest first, kept in this browser
@@ -21,8 +22,14 @@ const store = createLocalStore<string[]>("everon-wishlist-v1", parseSavedSlugs, 
 export const wishlist = {
   toggle(slug: string) {
     const slugs = store.get();
-    if (slugs.includes(slug)) store.set(slugs.filter((s) => s !== slug));
-    else if (getProduct(slug)) store.set([slug, ...slugs]);
+    const p = getProduct(slug);
+    if (slugs.includes(slug)) {
+      store.set(slugs.filter((s) => s !== slug));
+      if (p) track("remove_from_wishlist", { value: p.price, items: [itemOf(p)] });
+    } else if (p) {
+      store.set([slug, ...slugs]);
+      track("add_to_wishlist", { value: p.price, items: [itemOf(p)] });
+    }
   },
   remove(slug: string) {
     const slugs = store.get();

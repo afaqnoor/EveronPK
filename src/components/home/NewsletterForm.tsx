@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import { isEmail } from "@/lib/order";
 import { waLink } from "@/lib/whatsapp";
+import { track } from "@/lib/analytics";
 
 /**
  * Newsletter sign-up. There is no mailing-list service yet, so this sends the address to the shop on
@@ -27,6 +28,7 @@ export function NewsletterForm() {
         }
         setError("");
         setSent(true);
+        track("sign_up", { method: "newsletter" });
         window.open(waLink(`Hi Everon! Please add me to your newsletter for new arrivals and offers.\nEmail: ${email.trim()}`), "_blank", "noopener,noreferrer");
       }}
     >

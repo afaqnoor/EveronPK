@@ -11,6 +11,7 @@ import { useScrollLock } from "@/lib/scroll-lock";
 import { useDialog } from "@/lib/useDialog";
 import { useHydrated } from "@/lib/useHydrated";
 import { hasSearchTerms, searchProducts } from "@/lib/search";
+import { track } from "@/lib/analytics";
 import { ProductCard } from "./ProductCard";
 import { CheckIcon, ChevronDown, CloseIcon, DropIcon, FilterIcon } from "./Icons";
 
@@ -96,6 +97,27 @@ export function ShopBrowser({ items, showCategories = false }: { items: Product[
     if (sort === "price-desc") sorted.sort((a, b) => b.price - a.price);
     return sorted;
   }, [items, cat, band, saleOnly, inStockOnly, waterOnly, sort, q]);
+
+  // analytics: which filters and sort orders people use (not the starting values)
+  const lastFilters = useRef<string | null>(null);
+  useEffect(() => {
+    const now = JSON.stringify({ cat, band, saleOnly, inStockOnly, waterOnly });
+    if (lastFilters.current !== null && lastFilters.current !== now) {
+      track("filter", { category: cat, price: band, on_sale: saleOnly, in_stock: inStockOnly, water_resistant: waterOnly, results: results.length });
+    }
+    lastFilters.current = now;
+  }, [cat, band, saleOnly, inStockOnly, waterOnly, results.length]);
+  const lastSort = useRef(sort);
+  useEffect(() => {
+    if (lastSort.current !== sort) track("sort", { sort });
+    lastSort.current = sort;
+  }, [sort]);
+  // a search arriving from the header (?q=) is counted there; count how many it found here
+  useEffect(() => {
+    if (q) track("search", { search_term: q.toLowerCase().slice(0, 60), results: results.length, area: "shop_page" });
+    // once per search, not on every filter change
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q]);
 
   // filters counted on the phone "Filter & sort" button (the category has its own row above it)
   const activeCount = Number(band !== "all") + Number(saleOnly) + Number(inStockOnly) + Number(waterOnly) + Number(sort !== "featured");

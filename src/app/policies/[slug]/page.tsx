@@ -94,13 +94,19 @@ const policies: Record<string, { title: string; intro: string; description: stri
         </ul>
         <h2>Who we share it with</h2>
         <p>Only with our courier partners, to deliver your order. We never sell your information.</p>
-        {(site.analytics.ga4 || site.analytics.metaPixel) && (
+        {(site.analytics.ga4 || site.analytics.metaPixel || site.analytics.clarity) && (
           <>
             <h2>Analytics and advertising cookies</h2>
             <p>
-              We use {[site.analytics.ga4 && "Google Analytics", site.analytics.metaPixel && "the Meta Pixel"].filter(Boolean).join(" and ")} to
-              understand which pages and products are popular and to measure our adverts. These tools set cookies in your browser and receive
-              anonymous usage data, such as pages viewed and items added to the cart. They never receive your name, phone number or address.
+              We use{" "}
+              {[site.analytics.ga4 && "Google Analytics", site.analytics.clarity && "Microsoft Clarity", site.analytics.metaPixel && "the Meta Pixel"]
+                .filter(Boolean)
+                .join(", ")
+                .replace(/, ([^,]*)$/, " and $1")}{" "}
+              to understand which pages and products are popular, how visitors use the site and to measure our adverts. These tools set cookies in
+              your browser and receive anonymous usage data, such as pages viewed, clicks and items added to the cart.
+              {site.analytics.clarity && " Microsoft Clarity also records how the pages are used (mouse movements, clicks and scrolling) so we can improve them; what you type into forms is hidden from it."}{" "}
+              They never receive your name, phone number or address.
             </p>
           </>
         )}
