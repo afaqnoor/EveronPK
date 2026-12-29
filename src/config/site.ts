@@ -66,11 +66,12 @@ export const site = {
     bing: "" as string, // Bing Webmaster Tools verification code
   },
 
+  // Advance payment (29 Dec 2026: Easypaisa only, on the same number as WhatsApp).
+  easypaisa: { number: "03335885332", display: "0333 5885332" },
+
   payments: [
-    { id: "cod", label: "Cash on Delivery", note: "Pay when your parcel arrives" },
-    { id: "bank", label: "Bank transfer", note: "Account details sent on WhatsApp" },
-    { id: "jazzcash", label: "JazzCash", note: "Account details sent on WhatsApp" },
-    { id: "easypaisa", label: "Easypaisa", note: "Account details sent on WhatsApp" },
+    { id: "cod", label: "Cash on Delivery", note: "Pay the rider when your parcel arrives" },
+    { id: "easypaisa", label: "Easypaisa", note: "Pay in advance to 0333 5885332" },
   ],
 } as const;
 

@@ -76,7 +76,7 @@ describe("restoreCustomer (details saved from an earlier order)", () => {
     for (const raw of [null, undefined, "x", 5]) assert.deepEqual(restoreCustomer(raw), blankForm);
   });
   it("brings back the text fields, but never payment or notes", () => {
-    const f = restoreCustomer({ ...valid, payment: "bank", notes: "Gift wrap please" });
+    const f = restoreCustomer({ ...valid, payment: "easypaisa", notes: "Gift wrap please" });
     assert.equal(f.name, valid.name);
     assert.equal(f.address, valid.address);
     assert.equal(f.payment, blankForm.payment);
@@ -106,9 +106,9 @@ describe("orderRef", () => {
 
 describe("restoreDraft (half-filled checkout form kept over a refresh)", () => {
   it("keeps the payment choice and notes as well as the details", () => {
-    const f = restoreDraft({ name: "Ali", payment: "jazzcash", notes: "Gift wrap please" });
+    const f = restoreDraft({ name: "Ali", payment: "easypaisa", notes: "Gift wrap please" });
     assert.equal(f.name, "Ali");
-    assert.equal(f.payment, "jazzcash");
+    assert.equal(f.payment, "easypaisa");
     assert.equal(f.notes, "Gift wrap please");
   });
   it("ignores an unknown payment method and anything that isn't text", () => {
@@ -124,7 +124,7 @@ describe("WhatsApp order messages", () => {
   const s = summarise([{ slug: a.slug, qty: 2 }, { slug: b.slug, qty: 1 }]);
 
   it("the checkout message carries the ref, every watch, the totals and the customer's details", () => {
-    const msg = orderMessage("EV-TEST01", { ...valid, phone: "+92 300 1234567", payment: "jazzcash", notes: " Call first " }, s);
+    const msg = orderMessage("EV-TEST01", { ...valid, phone: "+92 300 1234567", payment: "easypaisa", notes: " Call first " }, s);
     for (const part of [
       "Order ref: EV-TEST01",
       `${a.name} (${a.colour}) × 2 = ${formatPrice(a.price * 2)}`,
@@ -135,7 +135,7 @@ describe("WhatsApp order messages", () => {
       "Phone: 03001234567",
       `City: ${valid.city}`,
       `Address: ${valid.address}`,
-      "Payment: JazzCash",
+      "Payment: Easypaisa (to 0333 5885332",
       "Notes: Call first",
     ]) {
       assert.ok(msg.includes(part), `missing "${part}"`);

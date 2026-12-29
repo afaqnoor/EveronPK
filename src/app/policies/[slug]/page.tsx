@@ -39,7 +39,7 @@ const policies: Record<string, { title: string; intro: string; description: stri
           with your order reference.
         </p>
         <h2>Cash on Delivery</h2>
-        <p>Pay the rider in cash when your parcel arrives. Please keep the exact amount ready. You can also pay in advance by bank transfer, JazzCash or Easypaisa.</p>
+        <p>Pay the rider in cash when your parcel arrives. Please keep the exact amount ready. You can also pay in advance with Easypaisa ({site.easypaisa.display}) once we confirm your order on WhatsApp.</p>
       </>
     ),
   },
@@ -65,7 +65,7 @@ const policies: Record<string, { title: string; intro: string; description: stri
         </ol>
         <h2>Refunds</h2>
         <p>
-          If a replacement isn&apos;t possible, the refund is sent by bank transfer, JazzCash or Easypaisa, including for Cash on Delivery orders.
+          If a replacement isn&apos;t possible, the refund is sent to your Easypaisa, JazzCash or bank account, including for Cash on Delivery orders.
         </p>
         <h2>Change of mind</h2>
         <p>

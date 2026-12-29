@@ -117,7 +117,8 @@ function summaryLines(s: CartSummary) {
 /** The full order sent from the checkout. */
 export function orderMessage(ref: string, f: CustomerForm, s: CartSummary) {
   const city = f.city === "Other" ? f.otherCity.trim() : f.city;
-  const payment = site.payments.find((p) => p.id === f.payment)?.label ?? site.payments[0].label;
+  const label = site.payments.find((p) => p.id === f.payment)?.label ?? site.payments[0].label;
+  const payment = f.payment === "easypaisa" ? `${label} (to ${site.easypaisa.display}, I'll send the payment screenshot here)` : label;
   return [
     `Assalam-o-Alaikum Everon! I'd like to place an order.`,
     ``,

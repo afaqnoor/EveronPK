@@ -72,7 +72,7 @@ export function CartView() {
         <a href={waLink(cartMessage(summary))} target="_blank" rel="noopener noreferrer" className="btn btn-wa mt-3 w-full">
           <WhatsAppIcon size={20} /> Order on WhatsApp instead
         </a>
-        <p className="mt-4 text-center text-xs text-muted">Cash on Delivery · Bank transfer · JazzCash · Easypaisa</p>
+        <p className="mt-4 text-center text-xs text-muted">Cash on Delivery · Easypaisa</p>
       </aside>
     </div>
   );

@@ -273,7 +273,9 @@ export function CheckoutForm() {
           <WhatsAppIcon size={20} /> Place order on WhatsApp
         </button>
         <p className="mt-3 text-center text-xs text-muted">
-          {f.payment === "cod" ? "Pay cash when your watch arrives." : "We'll share payment details on WhatsApp."}
+          {f.payment === "cod"
+            ? "Pay cash when your watch arrives."
+            : `We confirm your order on WhatsApp, then you send ${formatPrice(s.total)} to Easypaisa ${site.easypaisa.display}.`}
         </p>
         <p className="mt-2 text-center text-xs text-muted">
           Damaged or wrong watch? We replace it free.{" "}

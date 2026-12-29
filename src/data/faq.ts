@@ -5,7 +5,7 @@ import { formatPrice } from "@/lib/format";
 export const faqs: { q: string; a: string; home?: boolean }[] = [
   {
     q: "Do you offer Cash on Delivery?",
-    a: "Yes. Cash on Delivery is available all over Pakistan. You pay the rider when your parcel arrives. You can also pay by bank transfer, JazzCash or Easypaisa. We share the account details on WhatsApp.",
+    a: `Yes. Cash on Delivery is available all over Pakistan. You pay the rider when your parcel arrives. You can also pay in advance with Easypaisa (${site.easypaisa.display}) once we confirm your order on WhatsApp.`,
     home: true,
   },
   {
