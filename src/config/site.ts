@@ -22,11 +22,11 @@ export const site = {
   description:
     "Everon: modern watches for men and women, delivered across Pakistan with Cash on Delivery. Order online or on WhatsApp.",
 
-  // WhatsApp Business number: digits only, country code first (0335 8879559 → 923358879559).
-  whatsapp: "923358879559",
-  whatsappDisplay: "+92 335 8879559",
-  // TODO: replace with the real contact email once the domain is set up.
-  email: "hello@everonpk.com",
+  // WhatsApp Business number: digits only, country code first (0333 5885332 → 923335885332).
+  whatsapp: "923335885332",
+  whatsappDisplay: "+92 333 5885332",
+  // Contact and feedback email (from 29 Dec 2026). Shown on the Contact page, footer and policies.
+  email: "afaqnoor.dev@gmail.com",
   // WhatsApp support is open round the clock.
   hours: "24/7, every day",
 
