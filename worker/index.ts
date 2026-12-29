@@ -1,0 +1,167 @@
+import { isStatus, readOrder, REF, type NewOrder } from "@/lib/orders";
+import { orderRef } from "@/lib/order";
+import { clearCookie, makeSession, passwordMatches, readCookie, SESSION_COOKIE, sessionCookie, sessionKey, sessionValid, sha256 } from "./auth";
+import * as db from "./db";
+import type { Ctx, Env } from "./env";
+import { notifyNewOrder } from "./notify";
+
+/**
+ * The store's server (a Cloudflare Worker). The site itself is static files (env.ASSETS); only
+ * /api/* comes here (see run_worker_first in wrangler.jsonc):
+ *
+ *   POST  /api/orders                  checkout saves an order
+ *   POST  /api/admin/login             { password } → session cookie
+ *   POST  /api/admin/logout
+ *   GET   /api/admin/me                200 when signed in
+ *   GET   /api/admin/orders            ?status=new|…|open&q=&before=&limit=
+ *   GET   /api/admin/orders/EV-XXXXXX  order + history
+ *   PATCH /api/admin/orders/EV-XXXXXX  { status?, paid?, tracking?, adminNote? }
+ *   GET   /api/admin/stats
+ */
+const worker = {
+  async fetch(request: Request, env: Env, ctx: Ctx): Promise<Response> {
+    const url = new URL(request.url);
+    if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
+    try {
+      return await api(request, env, ctx, url);
+    } catch (e) {
+      console.error(e);
+      return json({ error: "server" }, 500);
+    }
+  },
+};
+export default worker;
+
+const MAX_BODY = 16_000;
+
+function json(data: unknown, status = 200, headers: Record<string, string> = {}) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store",
+      "x-robots-tag": "noindex, nofollow",
+      "x-content-type-options": "nosniff",
+      ...headers,
+    },
+  });
+}
+
+async function body(request: Request): Promise<unknown> {
+  const text = await request.text();
+  if (text.length > MAX_BODY) return null;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+/** Requests that change something must come from the site's own pages (blocks other sites posting here). */
+function sameOrigin(request: Request, url: URL) {
+  const origin = request.headers.get("origin");
+  return !origin || origin === url.origin;
+}
+
+const ipHash = (request: Request, env: Env) => sha256(`${request.headers.get("cf-connecting-ip") ?? "local"}|${env.SESSION_SECRET ?? env.ADMIN_PASSWORD ?? "everon"}`);
+
+async function api(request: Request, env: Env, ctx: Ctx, url: URL): Promise<Response> {
+  const path = url.pathname.replace(/\/+$/, "");
+  const method = request.method;
+  if (method !== "GET" && method !== "HEAD" && !sameOrigin(request, url)) return json({ error: "origin" }, 403);
+
+  if (path === "/api/orders" && method === "POST") return createOrder(request, env, ctx, url);
+
+  if (path.startsWith("/api/admin")) return admin(request, env, url, path, method);
+
+  return json({ error: "not_found" }, 404);
+}
+
+async function createOrder(request: Request, env: Env, ctx: Ctx, url: URL) {
+  const now = Date.now();
+  const read = readOrder(await body(request));
+  if (!read.ok) {
+    // a bot filling the hidden field is told "thanks", so it doesn't learn to avoid it
+    if (read.error === "spam") return json({ ok: true, ref: "EV-000000" });
+    return json({ ok: false, error: read.error, fields: read.fields }, 400);
+  }
+  let order: NewOrder = read.order;
+
+  const hash = await ipHash(request, env);
+  if ((await db.recentOrdersFrom(env.DB, hash, now - 10 * 60_000)) >= 8) return json({ ok: false, error: "too_many" }, 429);
+
+  // the same order sent twice (a double tap, or "place order" again after a refresh): keep the first
+  const dup = await db.findDuplicate(env.DB, order, now);
+  if (dup) return json({ ok: true, ref: dup.ref, duplicate: true });
+
+  const meta = { now, country: (request.headers.get("cf-ipcountry") ?? "").slice(0, 2), ipHash: hash };
+  if (!(await db.insertOrder(env.DB, order, meta))) {
+    // that reference was already taken by a different order (very unlikely): give this one a new one
+    order = { ...order, ref: orderRef(now, Math.random) };
+    if (!REF.test(order.ref) || !(await db.insertOrder(env.DB, order, meta))) return json({ ok: false, error: "server" }, 500);
+  }
+
+  ctx.waitUntil(notifyNewOrder(env, order, `${url.origin}/admin/#${order.ref}`));
+  return json({ ok: true, ref: order.ref, total: order.total }, 201);
+}
+
+async function admin(request: Request, env: Env, url: URL, path: string, method: string): Promise<Response> {
+  const secure = url.protocol === "https:";
+  if (!env.ADMIN_PASSWORD) return json({ error: "not_configured" }, 503);
+  const key = sessionKey(env);
+
+  if (path === "/api/admin/login" && method === "POST") {
+    const now = Date.now();
+    const hash = await ipHash(request, env);
+    if ((await db.failedLogins(env.DB, hash, now - 15 * 60_000)) >= 8) return json({ error: "locked" }, 429);
+    const b = (await body(request)) as { password?: unknown } | null;
+    const password = typeof b?.password === "string" ? b.password : "";
+    if (!(await passwordMatches(password, env.ADMIN_PASSWORD))) {
+      await db.recordFailedLogin(env.DB, hash, now);
+      await new Promise((r) => setTimeout(r, 600));
+      return json({ error: "wrong_password" }, 401);
+    }
+    return json({ ok: true }, 200, { "set-cookie": sessionCookie(await makeSession(key, now), secure) });
+  }
+  if (path === "/api/admin/logout" && method === "POST") return json({ ok: true }, 200, { "set-cookie": clearCookie(secure) });
+
+  if (!(await sessionValid(key, readCookie(request, SESSION_COOKIE)))) return json({ error: "signed_out" }, 401);
+
+  if (path === "/api/admin/me") return json({ ok: true });
+
+  if (path === "/api/admin/stats" && method === "GET") return json(await db.stats(env.DB, Date.now()));
+
+  if (path === "/api/admin/orders" && method === "GET") {
+    const s = url.searchParams.get("status") ?? "";
+    const status = s === "open" ? "open" : isStatus(s) ? s : undefined;
+    const before = Number(url.searchParams.get("before")) || undefined;
+    const limit = Math.min(200, Math.max(1, Number(url.searchParams.get("limit")) || 50));
+    const q = (url.searchParams.get("q") ?? "").trim().slice(0, 60) || undefined;
+    return json({ orders: await db.listOrders(env.DB, { status, q, before, limit }) });
+  }
+
+  const m = path.match(/^\/api\/admin\/orders\/(EV-[A-Z0-9]{6})$/);
+  if (m) {
+    const ref = m[1];
+    if (method === "GET") {
+      const order = await db.getOrder(env.DB, ref);
+      return order ? json({ order, events: await db.getEvents(env.DB, ref) }) : json({ error: "not_found" }, 404);
+    }
+    if (method === "PATCH") {
+      const b = (await body(request)) as Record<string, unknown> | null;
+      if (!b) return json({ error: "invalid" }, 400);
+      const change: db.OrderChange = {};
+      if (b.status !== undefined) {
+        if (!isStatus(b.status)) return json({ error: "invalid" }, 400);
+        change.status = b.status;
+      }
+      if (typeof b.paid === "boolean") change.paid = b.paid;
+      if (typeof b.tracking === "string") change.tracking = b.tracking.trim().slice(0, 60);
+      if (typeof b.adminNote === "string") change.adminNote = b.adminNote.trim().slice(0, 500);
+      const order = await db.updateOrder(env.DB, ref, change, Date.now());
+      return order ? json({ order, events: await db.getEvents(env.DB, ref) }) : json({ error: "not_found" }, 404);
+    }
+  }
+
+  return json({ error: "not_found" }, 404);
+}

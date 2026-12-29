@@ -17,7 +17,7 @@ import { join } from "node:path";
 const OUT = join(process.cwd(), "out");
 // Pages whose main content is drawn by JavaScript (they read the cart or wishlist saved in the browser), so
 // holding the scripts back would only delay what the visitor came to see. They load normally.
-const SKIP = new Set(["cart", "checkout", "wishlist"].map((p) => join(OUT, p, "index.html")));
+const SKIP = new Set(["cart", "checkout", "wishlist", "admin"].map((p) => join(OUT, p, "index.html")));
 if (!existsSync(OUT) || process.env.DEFER_HYDRATION === "0") {
   console.log("defer-hydration: skipped");
   process.exit(0);

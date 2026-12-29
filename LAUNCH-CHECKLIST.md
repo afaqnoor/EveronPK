@@ -46,6 +46,17 @@ Everything that search engines and link previews read (sitemap, share pictures, 
 
 ---
 
+### Orders admin (built 30 Dec 2026)
+
+Every checkout order is saved to the `everon-orders` database (Cloudflare D1) as well as sent on WhatsApp, and appears at **/admin/** (e.g. https://everonpk.afaqnoor-dev.workers.dev/admin/). Prices are re-checked by the server from the catalogue.
+
+| # | Item | How | Status |
+|---|------|-----|--------|
+| O1 | **Set the admin password** (the panel stays locked until then) | In the project folder: `npx wrangler@4 secret put ADMIN_PASSWORD`, then type a long password. Changing it later signs everyone out. | ⬜ |
+| O2 | **New-order alerts on Telegram** (optional, recommended) | Create a bot with @BotFather and send it a message; then `npx wrangler@4 secret put TELEGRAM_BOT_TOKEN` and `… TELEGRAM_CHAT_ID` | ⬜ |
+| O3 | **New-order alerts by email** (optional) | Free account at resend.com → API key; then `… secret put RESEND_API_KEY` and `… secret put NOTIFY_EMAIL` (afaqnoor.dev@gmail.com) | ⬜ |
+| O4 | **Protect /admin with Cloudflare Access** once the domain is live (optional extra lock) | Zero Trust → Access → Applications → Self-hosted → `everonpk.com/admin*` and `/api/admin*`, allow your email only | ⬜ |
+
 ## B. After launch: mandatory (first week)
 
 | # | Item | Needs first | How | Status |

@@ -1,0 +1,577 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { formatPrice } from "@/lib/format";
+import { customerMessage, STATUSES, statusLabel, waNumber, type Order, type OrderEvent, type Status } from "@/lib/orders";
+import { CloseIcon, SearchIcon, WhatsAppIcon } from "@/components/Icons";
+
+/**
+ * Orders admin: sign in, see the numbers, find an order, move it along (confirm → ship → deliver),
+ * message the customer on WhatsApp, mark Easypaisa payments and add the courier tracking number.
+ * Covers the whole screen, so the shop's header and footer stay out of the way.
+ */
+
+type Stats = {
+  today: { orders: number; total: number };
+  week: { orders: number; total: number };
+  month: { orders: number; total: number };
+  byStatus: Partial<Record<Status, number>>;
+};
+type Tab = Status | "open" | "all";
+
+const TABS: { id: Tab; label: string }[] = [
+  { id: "open", label: "To do" },
+  { id: "new", label: "New" },
+  { id: "confirmed", label: "Confirmed" },
+  { id: "shipped", label: "Shipped" },
+  { id: "delivered", label: "Delivered" },
+  { id: "cancelled", label: "Cancelled" },
+  { id: "returned", label: "Returned" },
+  { id: "all", label: "All" },
+];
+
+const statusStyle: Record<Status, string> = {
+  new: "bg-[#fff4d6] text-[#7a5200] ring-[#e8c46a]",
+  confirmed: "bg-[#e7f1fb] text-[#155a9c] ring-[#9cc3ea]",
+  shipped: "bg-[#efe9fb] text-[#5b3aa6] ring-[#c4b2ee]",
+  delivered: "bg-[#e3f5ea] text-[#0f7a41] ring-[#93d3ad]",
+  cancelled: "bg-[#f3f4f6] text-[#4b5563] ring-[#d1d5db]",
+  returned: "bg-[#fde8e8] text-[#a32020] ring-[#f1a7a7]",
+};
+
+/** The next step for each status, offered as the main button. */
+const nextStep: Partial<Record<Status, Status>> = { new: "confirmed", confirmed: "shipped", shipped: "delivered" };
+
+const when = (ms: number) =>
+  new Intl.DateTimeFormat("en-PK", { timeZone: "Asia/Karachi", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(ms);
+
+/** What the sign-in check's answer means for the screen. */
+const meaning = (status: number) => (status === 200 ? "signed-in" : status === 401 ? "signed-out" : status === 503 ? "not-configured" : "offline") as "signed-in" | "signed-out" | "not-configured" | "offline";
+
+async function call<T>(path: string, init?: RequestInit): Promise<{ status: number; data: T | null }> {
+  try {
+    const res = await fetch(path, { ...init, headers: { "content-type": "application/json", ...(init?.headers ?? {}) }, credentials: "same-origin" });
+    return { status: res.status, data: (await res.json().catch(() => null)) as T | null };
+  } catch {
+    return { status: 0, data: null };
+  }
+}
+
+export function AdminApp() {
+  const [state, setState] = useState<"checking" | "signed-out" | "signed-in" | "not-configured" | "offline">("checking");
+
+  const check = useCallback(() => call("/api/admin/me").then((r) => setState(meaning(r.status))), []);
+  useEffect(() => {
+    let live = true;
+    void call("/api/admin/me").then((r) => live && setState(meaning(r.status)));
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  return (
+    <div data-no-track className="fixed inset-0 z-[100] overflow-y-auto bg-mist text-ink" data-lenis-prevent>
+      {state === "checking" && <p className="p-10 text-center text-muted">Loading…</p>}
+      {state === "signed-out" && <Login onDone={() => setState("signed-in")} />}
+      {state === "signed-in" && <Dashboard onSignedOut={() => setState("signed-out")} />}
+      {state === "not-configured" && (
+        <Centered title="Admin panel not set up yet">
+          The admin password hasn&apos;t been set. On the computer with the project, run <code className="rounded bg-cloud px-1.5 py-0.5">npx wrangler@4 secret put ADMIN_PASSWORD</code>{" "}
+          and type a strong password.
+        </Centered>
+      )}
+      {state === "offline" && (
+        <Centered title="Can't reach the store's server">
+          Check your internet connection and{" "}
+          <button type="button" className="font-semibold underline" onClick={() => void check()}>
+            try again
+          </button>
+          .
+        </Centered>
+      )}
+    </div>
+  );
+}
+
+function Centered({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="mx-auto mt-24 max-w-md rounded-3xl bg-white p-8 text-center shadow-xl">
+      <h1 className="font-display text-xl font-bold">{title}</h1>
+      <p className="mt-3 text-sm leading-relaxed text-ink-soft">{children}</p>
+    </div>
+  );
+}
+
+function Login({ onDone }: { onDone: () => void }) {
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  return (
+    <form
+      className="mx-auto mt-24 max-w-sm rounded-3xl bg-white p-8 shadow-xl"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        setBusy(true);
+        const r = await call("/api/admin/login", { method: "POST", body: JSON.stringify({ password }) });
+        setBusy(false);
+        if (r.status === 200) return onDone();
+        setError(r.status === 429 ? "Too many wrong tries. Wait 15 minutes and try again." : r.status === 401 ? "Wrong password." : "Something went wrong. Try again.");
+      }}
+    >
+      <p className="font-display text-2xl font-bold">
+        EVERON<span className="text-gold-deep">pk</span>
+      </p>
+      <h1 className="mt-1 text-sm font-semibold text-muted">Orders admin</h1>
+      <label htmlFor="admin-pass" className="mb-1.5 mt-6 block text-sm font-semibold">
+        Password
+      </label>
+      <input id="admin-pass" type="password" autoComplete="current-password" className="field" value={password} onChange={(e) => setPassword(e.target.value)} autoFocus />
+      {error && <p className="mt-2 text-sm text-sale">{error}</p>}
+      <button type="submit" disabled={busy || !password} className="btn btn-dark mt-5 w-full disabled:opacity-60">
+        {busy ? "Signing in…" : "Sign in"}
+      </button>
+    </form>
+  );
+}
+
+function Dashboard({ onSignedOut }: { onSignedOut: () => void }) {
+  const [stats, setStats] = useState<Stats | null>(null);
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [tab, setTab] = useState<Tab>("open");
+  const [q, setQ] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [more, setMore] = useState(false);
+  const [openRef, setOpenRef] = useState<string | null>(null);
+  const [updated, setUpdated] = useState(0);
+  const PAGE = 50;
+
+  const load = useCallback(
+    async (before?: number) => {
+      const params = new URLSearchParams({ limit: String(PAGE) });
+      if (tab !== "all") params.set("status", tab);
+      if (q.trim()) params.set("q", q.trim());
+      if (before) params.set("before", String(before));
+      const [o, s] = await Promise.all([call<{ orders: Order[] }>(`/api/admin/orders?${params}`), before ? null : call<Stats>("/api/admin/stats")]);
+      if (o.status === 401) return onSignedOut();
+      const list = o.data?.orders ?? [];
+      setOrders((prev) => (before ? [...prev, ...list] : list));
+      setMore(list.length === PAGE);
+      if (s?.data) setStats(s.data);
+      setLoading(false);
+      setUpdated(Date.now());
+    },
+    [tab, q, onSignedOut],
+  );
+
+  // reload when the tab or search changes (search waits until typing stops), and every minute
+  useEffect(() => {
+    const t = setTimeout(() => void load(), q ? 350 : 0);
+    const every = setInterval(() => void load(), 60_000);
+    return () => {
+      clearTimeout(t);
+      clearInterval(every);
+    };
+  }, [load, q]);
+
+  // a link like /admin/#EV-ABC123 (from the new-order notification) opens that order
+  useEffect(() => {
+    const fromHash = () => {
+      const ref = decodeURIComponent(location.hash.slice(1));
+      if (/^EV-[A-Z0-9]{6}$/.test(ref)) setOpenRef(ref);
+    };
+    fromHash();
+    window.addEventListener("hashchange", fromHash);
+    return () => window.removeEventListener("hashchange", fromHash);
+  }, []);
+
+  const counts = stats?.byStatus ?? {};
+  const tabCount = (t: Tab) => (t === "all" ? undefined : t === "open" ? (counts.new ?? 0) + (counts.confirmed ?? 0) + (counts.shipped ?? 0) : counts[t]);
+
+  return (
+    <div className="mx-auto max-w-6xl px-4 pb-16 pt-5 sm:px-6">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="font-display text-xl font-bold">
+            EVERON<span className="text-gold-deep">pk</span> <span className="text-base font-semibold text-muted">· Orders</span>
+          </p>
+          <p className="text-xs text-muted">{updated ? `Updated ${when(updated)} · refreshes every minute` : " "}</p>
+        </div>
+        <div className="flex gap-2">
+          <button type="button" className="chip min-h-10" onClick={() => void load()}>
+            Refresh
+          </button>
+          <button
+            type="button"
+            className="chip min-h-10"
+            onClick={async () => {
+              await call("/api/admin/logout", { method: "POST" });
+              onSignedOut();
+            }}
+          >
+            Sign out
+          </button>
+        </div>
+      </header>
+
+      {/* numbers */}
+      <section className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatCard label="Today" orders={stats?.today.orders} total={stats?.today.total} />
+        <StatCard label="Last 7 days" orders={stats?.week.orders} total={stats?.week.total} />
+        <StatCard label="Last 30 days" orders={stats?.month.orders} total={stats?.month.total} />
+        <div className="rounded-2xl bg-navy p-4 text-white">
+          <p className="text-xs font-semibold uppercase tracking-wide text-white/70">Waiting for you</p>
+          <p className="mt-1 font-display text-3xl font-bold">{counts.new ?? 0}</p>
+          <p className="text-xs text-white/70">new orders to confirm</p>
+        </div>
+      </section>
+
+      {/* tabs + search */}
+      <section className="mt-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
+          {TABS.map((t) => {
+            const n = tabCount(t.id);
+            return (
+              <button
+                key={t.id}
+                type="button"
+                aria-pressed={tab === t.id}
+                onClick={() => {
+                  setLoading(true);
+                  setTab(t.id);
+                }}
+                className="chip min-h-10 shrink-0"
+              >
+                {t.label}
+                {n ? <span className="rounded-full bg-gold px-1.5 text-[0.6875rem] font-extrabold text-navy-deep">{n}</span> : null}
+              </button>
+            );
+          })}
+        </div>
+        <label className="relative block lg:w-72">
+          <span className="sr-only">Search orders</span>
+          <SearchIcon size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Order no., phone, name or city" className="field rounded-full! pl-10" />
+        </label>
+      </section>
+
+      {/* list */}
+      <section className="mt-4">
+        {loading ? (
+          <p className="py-16 text-center text-muted">Loading orders…</p>
+        ) : orders.length === 0 ? (
+          <div className="rounded-3xl border border-dashed border-line bg-white py-16 text-center">
+            <p className="font-semibold">No orders here yet</p>
+            <p className="mt-1 text-sm text-muted">{q ? "Nothing matches that search." : "New orders from the website appear here straight away."}</p>
+          </div>
+        ) : (
+          <ul className="grid gap-2.5">
+            {orders.map((o) => (
+              <li key={o.ref}>
+                <button
+                  type="button"
+                  onClick={() => setOpenRef(o.ref)}
+                  className="grid w-full gap-1 rounded-2xl bg-white p-4 text-left shadow-[0_1px_2px_rgb(15_26_46/0.05)] ring-1 ring-line transition hover:ring-gold sm:grid-cols-[8.5rem_1fr_auto] sm:items-center sm:gap-4"
+                >
+                  <span>
+                    <span className="block font-mono text-sm font-bold">{o.ref}</span>
+                    <span className="block text-xs text-muted">{when(o.createdAt)}</span>
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block truncate font-semibold">
+                      {o.name} <span className="font-normal text-muted">· {o.city}</span>
+                    </span>
+                    <span className="block truncate text-sm text-ink-soft">{o.items.map((i) => `${i.name.replace(/^Everon /, "")} ×${i.qty}`).join(", ")}</span>
+                  </span>
+                  <span className="flex items-center gap-2 sm:justify-end">
+                    <span className="font-bold">{formatPrice(o.total)}</span>
+                    {/easypaisa/i.test(o.payment) && (
+                      <span className={`rounded-full px-2 py-0.5 text-[0.6875rem] font-bold ${o.paid ? "bg-[#e3f5ea] text-[#0f7a41]" : "bg-[#fff4d6] text-[#7a5200]"}`}>
+                        {o.paid ? "Paid" : "Easypaisa"}
+                      </span>
+                    )}
+                    <StatusPill status={o.status} />
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        {more && !loading && (
+          <button type="button" className="btn btn-outline mx-auto mt-5 flex" onClick={() => void load(orders[orders.length - 1]?.createdAt)}>
+            Show older orders
+          </button>
+        )}
+      </section>
+
+      {openRef && (
+        <OrderPanel
+          refId={openRef}
+          onClose={() => {
+            setOpenRef(null);
+            if (location.hash) history.replaceState(null, "", location.pathname);
+          }}
+          onChanged={(o) => {
+            setOrders((list) => list.map((x) => (x.ref === o.ref ? o : x)));
+            void load();
+          }}
+          onSignedOut={onSignedOut}
+        />
+      )}
+    </div>
+  );
+}
+
+function StatCard({ label, orders, total }: { label: string; orders?: number; total?: number }) {
+  return (
+    <div className="rounded-2xl bg-white p-4 ring-1 ring-line">
+      <p className="text-xs font-semibold uppercase tracking-wide text-muted">{label}</p>
+      <p className="mt-1 font-display text-2xl font-bold">{total === undefined ? "–" : formatPrice(total)}</p>
+      <p className="text-xs text-muted">{orders === undefined ? " " : `${orders} order${orders === 1 ? "" : "s"}`}</p>
+    </div>
+  );
+}
+
+function StatusPill({ status }: { status: Status }) {
+  return <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ring-1 ${statusStyle[status]}`}>{statusLabel[status]}</span>;
+}
+
+function OrderPanel({ refId, onClose, onChanged, onSignedOut }: { refId: string; onClose: () => void; onChanged: (o: Order) => void; onSignedOut: () => void }) {
+  const [order, setOrder] = useState<Order | null>(null);
+  const [events, setEvents] = useState<OrderEvent[]>([]);
+  const [missing, setMissing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [tracking, setTracking] = useState("");
+  const [note, setNote] = useState("");
+  const [copied, setCopied] = useState("");
+  const panel = useRef<HTMLDivElement>(null);
+
+  const apply = useCallback((o: Order, ev: OrderEvent[]) => {
+    setOrder(o);
+    setEvents(ev);
+    setTracking(o.tracking);
+    setNote(o.adminNote);
+  }, []);
+
+  useEffect(() => {
+    let live = true;
+    void call<{ order: Order; events: OrderEvent[] }>(`/api/admin/orders/${refId}`).then((r) => {
+      if (!live) return;
+      if (r.status === 401) return onSignedOut();
+      if (r.data?.order) apply(r.data.order, r.data.events);
+      else setMissing(true);
+    });
+    return () => {
+      live = false;
+    };
+  }, [refId, apply, onSignedOut]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    panel.current?.focus();
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  const save = async (change: Partial<Pick<Order, "status" | "paid" | "tracking" | "adminNote">>) => {
+    setSaving(true);
+    const r = await call<{ order: Order; events: OrderEvent[] }>(`/api/admin/orders/${refId}`, { method: "PATCH", body: JSON.stringify(change) });
+    setSaving(false);
+    if (r.status === 401) return onSignedOut();
+    if (r.data?.order) {
+      apply(r.data.order, r.data.events);
+      onChanged(r.data.order);
+    }
+  };
+
+  const copy = async (what: string, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(what);
+      setTimeout(() => setCopied(""), 1500);
+    } catch {
+      /* clipboard blocked */
+    }
+  };
+
+  const wa = useMemo(() => {
+    if (!order) return "";
+    const n = waNumber(order.phone);
+    return n ? `https://wa.me/${n}?text=${encodeURIComponent(customerMessage(order, order.status))}` : "";
+  }, [order]);
+
+  const next = order ? nextStep[order.status] : undefined;
+  const easypaisa = order ? /easypaisa/i.test(order.payment) : false;
+
+  return (
+    <div className="fixed inset-0 z-[110] flex justify-end bg-night/50" onClick={onClose}>
+      <div
+        ref={panel}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Order ${refId}`}
+        className="h-full w-full max-w-xl overflow-y-auto bg-white shadow-2xl outline-none"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-white/95 px-5 py-3.5 backdrop-blur">
+          <div>
+            <p className="font-mono text-lg font-bold">{refId}</p>
+            {order && <p className="text-xs text-muted">Placed {when(order.createdAt)}</p>}
+          </div>
+          <button type="button" aria-label="Close" className="grid h-10 w-10 place-items-center rounded-full hover:bg-cloud" onClick={onClose}>
+            <CloseIcon size={22} />
+          </button>
+        </div>
+
+        {missing && <p className="p-8 text-center text-muted">This order wasn&apos;t found.</p>}
+        {!order && !missing && <p className="p-8 text-center text-muted">Loading…</p>}
+
+        {order && (
+          <div className="space-y-6 p-5">
+            {/* status */}
+            <div className="flex flex-wrap items-center gap-2">
+              <StatusPill status={order.status} />
+              {next && (
+                <button type="button" disabled={saving} className="btn btn-dark min-h-10 px-4 text-sm disabled:opacity-60" onClick={() => void save({ status: next })}>
+                  Mark as {statusLabel[next].toLowerCase()}
+                </button>
+              )}
+              <select
+                aria-label="Change status"
+                className="field min-h-10! w-auto! py-1.5! text-sm"
+                value={order.status}
+                disabled={saving}
+                onChange={(e) => void save({ status: e.target.value as Status })}
+              >
+                {STATUSES.map((s) => (
+                  <option key={s} value={s}>
+                    {statusLabel[s]}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* customer */}
+            <section className="rounded-2xl bg-mist p-4">
+              <p className="font-semibold">{order.name}</p>
+              <p className="text-sm">
+                <a href={`tel:${order.phone}`} className="underline underline-offset-2">
+                  {order.phone}
+                </a>
+                {order.email && <span className="text-muted"> · {order.email}</span>}
+              </p>
+              <p className="mt-2 text-sm text-ink-soft">
+                {order.address}, <strong className="text-ink">{order.city}</strong>
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {wa && (
+                  <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-wa min-h-10 px-4 text-sm">
+                    <WhatsAppIcon size={18} /> WhatsApp: {order.status === "new" ? "confirm order" : `"${statusLabel[order.status]}" message`}
+                  </a>
+                )}
+                <button type="button" className="chip min-h-10" onClick={() => void copy("address", `${order.name}\n${order.phone}\n${order.address}, ${order.city}`)}>
+                  {copied === "address" ? "Copied ✓" : "Copy address"}
+                </button>
+              </div>
+            </section>
+
+            {/* items */}
+            <section>
+              <h2 className="text-sm font-bold uppercase tracking-wide text-muted">Order</h2>
+              <ul className="mt-2 divide-y divide-line">
+                {order.items.map((i) => (
+                  <li key={i.slug} className="flex justify-between gap-3 py-2.5 text-sm">
+                    <span>
+                      <a href={`/product/${i.slug}/`} target="_blank" rel="noopener noreferrer" className="font-semibold hover:underline">
+                        {i.name}
+                      </a>
+                      <span className="text-muted">
+                        {" "}
+                        · {i.colour} · {formatPrice(i.price)} × {i.qty}
+                      </span>
+                    </span>
+                    <span className="font-semibold">{formatPrice(i.lineTotal)}</span>
+                  </li>
+                ))}
+              </ul>
+              <dl className="mt-2 space-y-1 border-t border-line pt-3 text-sm">
+                <div className="flex justify-between">
+                  <dt className="text-muted">Delivery</dt>
+                  <dd>{order.delivery ? formatPrice(order.delivery) : "Free"}</dd>
+                </div>
+                <div className="flex justify-between text-base font-bold">
+                  <dt>Total</dt>
+                  <dd>{formatPrice(order.total)}</dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-muted">Payment</dt>
+                  <dd>{order.payment}</dd>
+                </div>
+              </dl>
+              {order.notes && <p className="mt-3 rounded-xl bg-cream p-3 text-sm">Customer note: {order.notes}</p>}
+            </section>
+
+            {/* payment */}
+            {easypaisa && (
+              <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-line p-4">
+                <input type="checkbox" className="h-5 w-5 accent-navy" checked={order.paid} disabled={saving} onChange={(e) => void save({ paid: e.target.checked })} />
+                <span>
+                  <span className="block font-semibold">Easypaisa payment received</span>
+                  <span className="block text-sm text-muted">Tick once the {formatPrice(order.total)} has arrived.</span>
+                </span>
+              </label>
+            )}
+
+            {/* tracking + note */}
+            <section className="grid gap-4">
+              <form
+                className="flex gap-2"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void save({ tracking });
+                }}
+              >
+                <label className="flex-1">
+                  <span className="mb-1.5 block text-sm font-semibold">Courier tracking number</span>
+                  <input className="field" value={tracking} onChange={(e) => setTracking(e.target.value)} placeholder="e.g. from PostEx or Trax" maxLength={60} />
+                </label>
+                <button type="submit" disabled={saving || tracking === order.tracking} className="btn btn-outline self-end disabled:opacity-50">
+                  Save
+                </button>
+              </form>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void save({ adminNote: note });
+                }}
+              >
+                <label>
+                  <span className="mb-1.5 block text-sm font-semibold">Private note</span>
+                  <textarea className="field min-h-20" value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} placeholder="Only you see this" />
+                </label>
+                <button type="submit" disabled={saving || note === order.adminNote} className="btn btn-outline mt-2 disabled:opacity-50">
+                  Save note
+                </button>
+              </form>
+            </section>
+
+            {/* history */}
+            <section>
+              <h2 className="text-sm font-bold uppercase tracking-wide text-muted">History</h2>
+              <ol className="mt-2 space-y-1.5 text-sm">
+                {events.map((ev, i) => (
+                  <li key={i} className="flex gap-3">
+                    <span className="w-28 shrink-0 text-muted">{when(ev.at)}</span>
+                    <span>
+                      <strong className="capitalize">{ev.kind}</strong> {ev.detail}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

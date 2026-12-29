@@ -1,17 +1,36 @@
-// Cloudflare Workers (static assets) deploy for the TEST copy:
+// Cloudflare Workers deploy for the TEST copy:
 //   npx wrangler@4 login         (once: opens the browser to sign in to Cloudflare)
-//   npm run deploy:preview       (builds the hidden test copy, then uploads /out)
+//   npm run deploy:preview       (builds the hidden test copy, then uploads /out and the Worker)
 // It serves https://everonpk.afaqnoor-dev.workers.dev ("everonpk" Worker on the afaqnoor-dev account subdomain).
+//
+// The site is static files (/out). The Worker (worker/index.ts) only answers /api/*: saving orders
+// from the checkout, and the admin panel's data. Orders live in the D1 database below.
+// Secrets (never in this file): npx wrangler@4 secret put ADMIN_PASSWORD   (see LAUNCH-CHECKLIST.md)
 {
   "name": "everonpk",
+  "main": "worker/index.ts",
   "compatibility_date": "2025-09-01",
   // only the one address above; no extra per-version preview addresses
   "preview_urls": false,
   "assets": {
     "directory": "./out",
+    "binding": "ASSETS",
+    // everything is a static file except the API
+    "run_worker_first": ["/api/*"],
     // /shop → /shop/ and /shop/ → shop/index.html, matching the static export
     "html_handling": "auto-trailing-slash",
     // unknown paths get the branded out/404.html
     "not_found_handling": "404-page"
-  }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "everon-orders",
+      "database_id": "4fc023de-458e-43c7-add0-a0e9349390e3",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // shared code reads this Next.js build setting (src/config/site.ts); the Worker doesn't need it
+  "define": { "process.env.NEXT_PUBLIC_PREVIEW_URL": "\"\"" },
+  "observability": { "enabled": true }
 }

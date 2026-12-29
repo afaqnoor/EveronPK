@@ -41,7 +41,9 @@ export function CheckoutForm() {
   const s = useCart();
   const [f, setForm] = useState<Form>(() => (typeof window === "undefined" ? blankForm : loadSaved()));
   const [errors, setErrors] = useState<Errors>({});
-  const [placed, setPlaced] = useState<{ orderId: string; link: string; total: number } | null>(null);
+  const [placed, setPlaced] = useState<{ orderId: string; link: string; total: number; saved: Saved } | null>(null);
+  // a field people never see or fill in; bots that fill every field give themselves away (see readOrder)
+  const [website, setWebsite] = useState("");
   const uid = useId();
 
   const checkoutTracked = useRef(false);
@@ -97,12 +99,16 @@ export function CheckoutForm() {
     } catch {
       /* storage blocked: the details just aren't remembered for next time */
     }
+    // 1. the order goes to our server straight away (it reaches the admin panel even if WhatsApp is never sent)…
+    const saving = saveOrder({ ref, form: f, lines: s.items.map((i) => ({ slug: i.slug, qty: i.qty })), website });
+    // 2. …and WhatsApp opens in the same tap (it has to happen right away, or browsers block the new tab)
     window.open(link, "_blank", "noopener,noreferrer");
     const items = s.items.map((i) => itemOf(i.product, i.qty));
     track("generate_lead", { value: s.total, items });
     track("purchase", { transaction_id: ref, value: s.total, shipping: s.delivery, items, payment_type: f.payment, city: f.city === "Other" ? "Other" : f.city });
-    setPlaced({ orderId: ref, link, total: s.total });
+    setPlaced({ orderId: ref, link, total: s.total, saved: "saving" });
     cart.clear();
+    saving.then((r) => setPlaced((p) => p && { ...p, orderId: r.ref ?? p.orderId, saved: r.saved ? "saved" : "failed" }));
   };
 
   const field = (k: keyof Form) => ({
@@ -124,6 +130,16 @@ export function CheckoutForm() {
 
   return (
     <form noValidate onSubmit={onSubmit} data-area="checkout" data-clarity-mask="true" className="grid gap-10 lg:grid-cols-[1fr_24rem] lg:gap-14">
+      <input
+        type="text"
+        name="website"
+        value={website}
+        onChange={(e) => setWebsite(e.target.value)}
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        className="absolute -left-[9999px] h-px w-px opacity-0"
+      />
       <div className="space-y-10">
         <div className="flex items-start gap-3 rounded-2xl bg-cream p-4 text-sm text-ink-soft sm:p-5">
           <WhatsAppIcon size={22} className="mt-0.5 shrink-0 text-wa" />
@@ -293,21 +309,73 @@ export function CheckoutForm() {
   );
 }
 
-function Confirmation({ orderId, link, total }: { orderId: string; link: string; total: number }) {
+type Saved = "saving" | "saved" | "failed";
+
+/**
+ * Sends the order to the store's server (worker/index.ts → the orders database). Never throws: if the
+ * server can't be reached (a weak connection, or a host without the server), the customer is asked to
+ * send the WhatsApp message instead, which carries the same order.
+ */
+async function saveOrder(payload: { ref: string; form: Form; lines: { slug: string; qty: number }[]; website: string }): Promise<{ saved: boolean; ref?: string }> {
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), 15_000);
+  try {
+    const res = await fetch("/api/orders", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(payload),
+      keepalive: true,
+      signal: stop.signal,
+    });
+    const data = (await res.json().catch(() => ({}))) as { ok?: boolean; ref?: string };
+    return { saved: res.ok && data.ok === true, ref: typeof data.ref === "string" ? data.ref : undefined };
+  } catch {
+    return { saved: false };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function Confirmation({ orderId, link, total, saved }: { orderId: string; link: string; total: number; saved: Saved }) {
   // the page gets much shorter here; jump (not smooth-scroll) to the top so the message is in view
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, []);
   return (
     <div className="mx-auto max-w-xl py-6 text-center">
-      <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-wa text-white">
+      <span
+        className={`mx-auto grid h-16 w-16 place-items-center rounded-full text-white ${saved === "saving" ? "animate-pulse bg-navy" : "bg-wa"}`}
+        aria-hidden="true"
+      >
         <CheckIcon size={32} />
       </span>
-      <h2 className="mt-6 font-display text-2xl font-extrabold sm:text-3xl">Almost done: press send in WhatsApp</h2>
-      <p className="mt-3 text-ink-soft">
-        Your order <strong className="text-ink">{orderId}</strong> ({formatPrice(total)}) is ready in WhatsApp. Send the message and our team will
-        confirm your order and delivery time.
-      </p>
+      <div aria-live="polite">
+        {saved === "saved" ? (
+          <>
+            <h2 className="mt-6 font-display text-2xl font-extrabold sm:text-3xl">Thank you! Your order is placed</h2>
+            <p className="mt-3 text-ink-soft">
+              We&apos;ve received your order <strong className="text-ink">{orderId}</strong> ({formatPrice(total)}). Our team will confirm it on WhatsApp
+              at the number you gave us, usually within a few minutes.
+            </p>
+            <p className="mt-2 text-sm text-muted">Pressing send in WhatsApp as well helps us confirm it even faster.</p>
+          </>
+        ) : saved === "saving" ? (
+          <>
+            <h2 className="mt-6 font-display text-2xl font-extrabold sm:text-3xl">Placing your order…</h2>
+            <p className="mt-3 text-ink-soft">
+              Order <strong className="text-ink">{orderId}</strong> ({formatPrice(total)}). This only takes a moment.
+            </p>
+          </>
+        ) : (
+          <>
+            <h2 className="mt-6 font-display text-2xl font-extrabold sm:text-3xl">Almost done: press send in WhatsApp</h2>
+            <p className="mt-3 text-ink-soft">
+              Your order <strong className="text-ink">{orderId}</strong> ({formatPrice(total)}) is ready in WhatsApp. Send the message and our team will
+              confirm your order and delivery time.
+            </p>
+          </>
+        )}
+      </div>
       <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
         <a href={link} target="_blank" rel="noopener noreferrer" className="btn btn-wa">
           <WhatsAppIcon size={20} /> Open WhatsApp again

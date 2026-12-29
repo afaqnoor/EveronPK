@@ -42,3 +42,6 @@ next-env.d.ts
 
 # Cloudflare Wrangler cache
 .wrangler/
+
+# local Worker secrets (wrangler dev)
+.dev.vars*

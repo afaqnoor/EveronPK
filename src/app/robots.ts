@@ -4,7 +4,7 @@ import { site } from "@/config/site";
 export const dynamic = "force-static";
 
 // Search engines and AI answer engines are all welcome; only the cart, checkout, wishlist and search results are kept out.
-const disallow = ["/cart/", "/checkout/", "/wishlist/", "/shop/?q="];
+const disallow = ["/cart/", "/checkout/", "/wishlist/", "/shop/?q=", "/admin/", "/api/"];
 const aiCrawlers = [
   "GPTBot",
   "OAI-SearchBot",
