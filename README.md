@@ -1,8 +1,11 @@
 # Everon: online store (everonpk.com)
 
 Storefront for Everon, a Pakistani watch and lifestyle label. Customers browse, add to cart and check out;
-the order is handed to WhatsApp with every detail filled in (Cash on Delivery by default). There is no
-backend yet: the site builds to plain static files that run on any host.
+each order is saved to the store's database and also handed to WhatsApp with every detail filled in
+(Cash on Delivery or Easypaisa). The site is static files plus a small Cloudflare Worker for orders and the
+admin panel at `/admin/`.
+
+> **New here?** Read [HANDOFF.md](HANDOFF.md) first: current state, decisions, orders, analytics and what is left.
 
 Built with Next.js 16 (App Router, static export), React 19, Tailwind CSS 4 and TypeScript.
 Motion by GSAP (scroll effects), Motion/Framer Motion (UI transitions) and Lenis (smooth scrolling).
