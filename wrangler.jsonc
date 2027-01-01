@@ -32,5 +32,8 @@
   ],
   // shared code reads this Next.js build setting (src/config/site.ts); the Worker doesn't need it
   "define": { "process.env.NEXT_PUBLIC_PREVIEW_URL": "\"\"" },
+  // Web Push (phone alerts for new orders). The public half of the key pair; the private half is the
+  // secret VAPID_PRIVATE_JWK. Changing this key means every device has to turn alerts on again.
+  "vars": { "VAPID_PUBLIC_KEY": "BARA5ZvxcejKjG37XnrvWJBDm8Lcf6jG8naCpk94DlgYum1V40eb3xHf7420y7WPsXa75YlwDbBRTXEBZK2Pdn8" },
   "observability": { "enabled": true }
 }

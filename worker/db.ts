@@ -198,6 +198,27 @@ export async function ordersSince(db: D1Database, since: number) {
   return res.results;
 }
 
+export type PushRow = { endpoint: string; p256dh: string; auth: string; device: string; created_at: number; last_ok: number };
+
+export function savePushSub(db: D1Database, s: { endpoint: string; p256dh: string; auth: string; device: string }, now: number) {
+  return db
+    .prepare(
+      `INSERT INTO push_subs (endpoint, p256dh, auth, device, created_at) VALUES (?, ?, ?, ?, ?)
+       ON CONFLICT(endpoint) DO UPDATE SET p256dh = excluded.p256dh, auth = excluded.auth, device = excluded.device`,
+    )
+    .bind(s.endpoint, s.p256dh, s.auth, s.device, now)
+    .run();
+}
+export async function pushSubs(db: D1Database) {
+  return (await db.prepare(`SELECT endpoint, p256dh, auth, device, created_at, last_ok FROM push_subs ORDER BY created_at LIMIT 20`).all<PushRow>()).results;
+}
+export function deletePushSub(db: D1Database, endpoint: string) {
+  return db.prepare(`DELETE FROM push_subs WHERE endpoint = ?`).bind(endpoint).run();
+}
+export function pushWorked(db: D1Database, endpoint: string, now: number) {
+  return db.prepare(`UPDATE push_subs SET last_ok = ? WHERE endpoint = ?`).bind(now, endpoint).run();
+}
+
 export async function failedLogins(db: D1Database, ipHash: string, since: number) {
   const r = await db.prepare(`SELECT COUNT(*) AS n FROM login_attempts WHERE ip_hash = ? AND at > ?`).bind(ipHash, since).first<{ n: number }>();
   return r?.n ?? 0;

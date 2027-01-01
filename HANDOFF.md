@@ -40,7 +40,7 @@ before going live.
 - `scripts/defer-hydration.mjs` (postbuild) delays the app JS until first paint or first tap, for speed.
   An inline "early taps" script in `layout.tsx` (`src/components/HydrationReady.tsx`) replays taps made before
   the JS loads. This was the BUG-001 fix, so keep it if you touch either one.
-- Tests use Node's built-in runner: `npm test` (321 tests, all passing on 2 Jan 2027).
+- Tests use Node's built-in runner: `npm test` (325 tests, all passing on 2 Jan 2027).
 
 ## Catalogue
 - `src/data/products.ts`: **34 products** (Male 14, Female 11, Couple 9). Photos are in
@@ -66,9 +66,15 @@ How an order flows:
    their number; Easypaisa customers then pay).
 5. **New-order alerts in the admin panel** (`Shell` in AdminApp.tsx): it polls `/api/admin/stats?since=` every
    15 s and, for each new order, plays a chime, shows a pop-up card, vibrates, shows a browser notification
-   (after "Turn on order alerts") and puts "(1) New order" in the tab title. These work only while the panel
-   is open in a tab. For alerts with the panel closed, set up Telegram (below).
-6. Optional alerts go out to Telegram and/or email (Resend), if those secrets are set.
+   and puts "(1) New order" in the tab title, while the panel is open.
+6. **Phone alerts (Web Push), built 2 Jan 2027:** for every new order, each device that pressed "Turn on phone
+   alerts" in the admin gets a real notification, **even with the panel closed and the phone locked**.
+   `worker/push.ts` encrypts (RFC 8291) and signs (VAPID) with built-in Web Crypto, no packages;
+   `public/admin/sw.js` (scope /admin/) shows it, and a tap opens that order. Devices are in the D1 table
+   `push_subs`; dead ones (404/410) are removed automatically. Android Chrome works directly. **iPhone needs
+   iOS 16.4+ and the admin added to the Home Screen** (`public/admin/manifest.webmanifest`). Tested end to end
+   through Google's push service on 2 Jan 2027 (`tests/push.test.ts` also decrypts a message like a browser).
+7. Optional alerts go out to Telegram and/or email (Resend), if those secrets are set.
 
 Files:
 | File | Job |
@@ -82,6 +88,7 @@ Files:
 | `migrations/0002_visits.sql` | Tables `hits` and `live` (own visitor analytics) |
 | `src/app/admin/AdminApp.tsx` | Admin panel: Orders view, new-order alerts |
 | `src/app/admin/Traffic.tsx` | Admin panel: Visitors view |
+| `src/app/admin/PushAlerts.tsx`, `worker/push.ts`, `public/admin/sw.js`, `migrations/0003_push.sql` | Phone alerts |
 
 **Admin panel:** sales cards (today, 7 days, 30 days, waiting), status tabs (New, Confirmed, Shipped,
 Delivered, Cancelled, Returned), search by ref, phone, name or city, and auto-refresh every 60 s. Each order
@@ -92,6 +99,7 @@ tick, a tracking number, a private note and a history. A link to `/admin/#EV-XXX
 | Secret | Needed for | State on 31 Dec 2026 |
 | --- | --- | --- |
 | `ADMIN_PASSWORD` | Admin panel. Without it, admin APIs return 503 `not_configured` | Set by the owner (1 Jan 2027) |
+| `VAPID_PRIVATE_JWK` (+ `VAPID_PUBLIC_KEY` in wrangler.jsonc `vars`) | Phone alerts. Changing the pair means every device must turn alerts on again | Set 2 Jan 2027 |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | New-order message on Telegram | Optional, not set |
 | `RESEND_API_KEY`, `NOTIFY_EMAIL` | New-order email | Optional, not set |
 
@@ -127,7 +135,7 @@ For local work, `.dev.vars` holds a test `ADMIN_PASSWORD`. It is git-ignored and
 ```bash
 npm install
 npm run dev              # local site (no Worker/API)
-npm test                 # 321 tests
+npm test                 # 325 tests
 npm run typecheck
 npx eslint src worker tests
 npm run deploy:preview   # build for staging (noindex) and deploy Worker + site to Cloudflare
@@ -141,7 +149,8 @@ with `MSYS_NO_PATHCONV=1`.
 1. **Owner:** place one test order on staging and cancel it in the admin afterwards.
 2. **Owner:** send the GA4 ID (`G-…`) and Clarity project ID. Send the Meta Pixel ID before running ads.
    Then put them in `site.ts` and deploy.
-3. Optional: Telegram bot (via @BotFather) for instant new-order messages.
+3. **Owner:** open `/admin/` on the phone and press "Turn on phone alerts" (iPhone: Add to Home Screen first).
+   Telegram is now optional.
 4. Social links: the owner will share them. Update `site.ts`, or remove the icons that are not used.
 5. Courier account: then add a "Track your order" page (the admin already stores tracking numbers).
 6. Domain everonpk.com: switch the production build to it, remove noindex, and put Cloudflare Access in front
@@ -152,7 +161,8 @@ with `MSYS_NO_PATHCONV=1`.
 ## Recent history
 | Commit | What |
 | --- | --- |
-| (2 Jan 2027) | Confirm orders on the site, new-order alerts, Visitors analytics in the admin |
+| (2 Jan 2027) | Phone alerts (Web Push) for new orders |
+| ab9ffb2 | Confirm orders on the site, new-order alerts, Visitors analytics in the admin |
 | 8ab726c | HANDOFF.md |
 | ea9b498 | Orders saved on the site, plus the orders admin panel |
 | 7c23166 | Analytics: every click and the whole shopping journey |

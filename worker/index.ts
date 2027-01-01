@@ -3,7 +3,8 @@ import { orderRef } from "@/lib/order";
 import { clearCookie, makeSession, passwordMatches, readCookie, SESSION_COOKIE, sessionCookie, sessionKey, sessionValid, sha256 } from "./auth";
 import * as db from "./db";
 import type { Ctx, Env } from "./env";
-import { notifyNewOrder } from "./notify";
+import { notifyNewOrder, pushAll, pushReady } from "./notify";
+import { readSubscription } from "./push";
 import { saveHits, traffic } from "./visits";
 import { deviceOf, isBot, isRange, readHits } from "@/lib/visits";
 
@@ -20,6 +21,10 @@ import { deviceOf, isBot, isRange, readHits } from "@/lib/visits";
  *   PATCH /api/admin/orders/EV-XXXXXX  { status?, paid?, tracking?, adminNote? }
  *   GET   /api/admin/stats             ?since=ms also lists orders placed after that (new-order alerts)
  *   GET   /api/admin/traffic           ?range=today|7d|30d  visitors, live, top pages/products/clicks
+ *   GET   /api/admin/push              phone alerts: public key + devices that have them on
+ *   POST  /api/admin/push/subscribe    { subscription, device }
+ *   POST  /api/admin/push/unsubscribe  { endpoint }
+ *   POST  /api/admin/push/test         { endpoint? }  sends a test alert
  *   POST  /api/t                       the site's own visitor tracker (lib/stats.ts)
  */
 const worker = {
@@ -156,6 +161,32 @@ async function admin(request: Request, env: Env, url: URL, path: string, method:
     const since = Number(url.searchParams.get("since"));
     const fresh = since > 0 ? await db.ordersSince(env.DB, Math.max(since, now - 86_400_000)) : [];
     return json({ ...(await db.stats(env.DB, now)), fresh, now });
+  }
+
+  if (path.startsWith("/api/admin/push")) {
+    if (!pushReady(env)) return json({ error: "push_not_configured" }, 503);
+    if (path === "/api/admin/push" && method === "GET") {
+      const devices = (await db.pushSubs(env.DB)).map((s) => ({ endpoint: s.endpoint, device: s.device, createdAt: s.created_at, lastOk: s.last_ok }));
+      return json({ publicKey: env.VAPID_PUBLIC_KEY, devices });
+    }
+    const b = (await body(request)) as Record<string, unknown> | null;
+    if (path === "/api/admin/push/subscribe" && method === "POST") {
+      const sub = readSubscription(b);
+      if (!sub) return json({ error: "invalid" }, 400);
+      const device = typeof b?.device === "string" ? b.device.slice(0, 60) : "";
+      await db.savePushSub(env.DB, { endpoint: sub.endpoint, p256dh: sub.keys.p256dh, auth: sub.keys.auth, device }, Date.now());
+      return json({ ok: true });
+    }
+    if (path === "/api/admin/push/unsubscribe" && method === "POST") {
+      if (typeof b?.endpoint === "string") await db.deletePushSub(env.DB, b.endpoint);
+      return json({ ok: true });
+    }
+    if (path === "/api/admin/push/test" && method === "POST") {
+      const only = typeof b?.endpoint === "string" ? b.endpoint : undefined;
+      const results = await pushAll(env, { title: "🔔 Everon alerts are on", body: "You'll get a notification like this for every new order.", url: "/admin/", tag: "test" }, only);
+      return json({ sent: results.filter((r) => r.status >= 200 && r.status < 300).length, results: results.map((r) => r.status) });
+    }
+    return json({ error: "not_found" }, 404);
   }
 
   if (path === "/api/admin/traffic" && method === "GET") {

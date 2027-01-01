@@ -5,6 +5,7 @@ import { formatPrice } from "@/lib/format";
 import { customerMessage, STATUSES, statusLabel, waNumber, type Order, type OrderEvent, type Status } from "@/lib/orders";
 import { setCounting } from "@/lib/stats";
 import { CloseIcon, SearchIcon, WhatsAppIcon } from "@/components/Icons";
+import { PushAlerts, pushOnHere } from "./PushAlerts";
 import { Traffic } from "./Traffic";
 
 /**
@@ -176,20 +177,16 @@ function Shell({ onSignedOut }: { onSignedOut: () => void }) {
   const [toasts, setToasts] = useState<Fresh[]>([]);
   const [unseen, setUnseen] = useState(0);
   const [reload, setReload] = useState(0);
-  const [permission, setPermission] = useState<NotificationPermission | "unsupported">("default");
   const seen = useRef(0);
 
   // the owner's own browsing on this device shouldn't count as visitors
   useEffect(() => setCounting(false), []);
 
   useEffect(() => {
-    let live = true;
-    queueMicrotask(() => live && setPermission(canNotify() ? Notification.permission : "unsupported"));
     // browsers only allow sound after a tap or click on the page
     window.addEventListener("pointerdown", unlockSound);
     window.addEventListener("keydown", unlockSound);
     return () => {
-      live = false;
       window.removeEventListener("pointerdown", unlockSound);
       window.removeEventListener("keydown", unlockSound);
     };
@@ -215,7 +212,8 @@ function Shell({ onSignedOut }: { onSignedOut: () => void }) {
       setReload((n) => n + 1);
       chime();
       navigator.vibrate?.([200, 100, 200]);
-      if (canNotify() && Notification.permission === "granted") {
+      // (a device with phone alerts on already gets the push notification; don't show it twice)
+      if (canNotify() && Notification.permission === "granted" && !pushOnHere.current) {
         for (const o of fresh.slice(0, 3)) {
           try {
             const n = new Notification(`New order ${o.ref} · ${formatPrice(o.total)}`, { body: `${o.name}, ${o.city}`, tag: o.ref, icon: "/icon-192.png" });
@@ -232,9 +230,15 @@ function Shell({ onSignedOut }: { onSignedOut: () => void }) {
     };
     void poll();
     const every = setInterval(() => void poll(), 15_000);
+    // a phone alert just arrived on this device (public/admin/sw.js): check now instead of waiting
+    const onPush = (e: MessageEvent) => {
+      if ((e.data as { type?: string } | null)?.type === "everon-push") void poll();
+    };
+    navigator.serviceWorker?.addEventListener("message", onPush);
     return () => {
       live = false;
       clearInterval(every);
+      navigator.serviceWorker?.removeEventListener("message", onPush);
     };
   }, [onSignedOut]);
 
@@ -278,24 +282,9 @@ function Shell({ onSignedOut }: { onSignedOut: () => void }) {
           </nav>
         </div>
         <div className="flex flex-wrap gap-2">
-          {permission === "default" && (
-            <button
-              type="button"
-              className="chip min-h-10 border-gold! bg-cream!"
-              onClick={async () => {
-                unlockSound();
-                chime();
-                try {
-                  setPermission(await Notification.requestPermission());
-                } catch {
-                  setPermission("denied");
-                }
-              }}
-            >
-              🔔 Turn on order alerts
-            </button>
-          )}
-          {permission === "granted" && <span className="chip min-h-10 cursor-default">🔔 Alerts on</span>}
+          <PushAlerts
+            onTurnedOn={unlockSound}
+          />
           <button
             type="button"
             className="chip min-h-10"
@@ -308,11 +297,6 @@ function Shell({ onSignedOut }: { onSignedOut: () => void }) {
           </button>
         </div>
       </header>
-      {permission === "denied" && (
-        <p className="mt-3 rounded-xl bg-cream p-3 text-xs text-ink-soft">
-          Notifications are blocked for this site in your browser settings. You&apos;ll still hear a chime and see a pop-up while this page is open.
-        </p>
-      )}
 
       <div className="mt-5">{view === "orders" ? <Dashboard onSignedOut={onSignedOut} reload={reload} /> : <Traffic onSignedOut={onSignedOut} />}</div>
 

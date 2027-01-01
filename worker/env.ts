@@ -33,6 +33,10 @@ export interface Env {
   /** …and/or email through Resend (resend.com, free plan). */
   RESEND_API_KEY?: string;
   NOTIFY_EMAIL?: string;
+  /** Web Push (phone alerts for new orders): the public key (a var in wrangler.jsonc)… */
+  VAPID_PUBLIC_KEY?: string;
+  /** …and its private key as a JWK (a secret). */
+  VAPID_PRIVATE_JWK?: string;
 }
 
 export interface Ctx {

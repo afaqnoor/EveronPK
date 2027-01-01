@@ -6,6 +6,9 @@ import { AdminApp } from "./AdminApp";
 export const metadata: Metadata = {
   title: "Orders admin",
   robots: { index: false, follow: false },
+  // its own app: "Add to Home Screen" opens the admin (needed for phone alerts on iPhone)
+  manifest: "/admin/manifest.webmanifest",
+  appleWebApp: { capable: true, title: "Everon Admin", statusBarStyle: "default" },
 };
 
 export default function AdminPage() {
