@@ -92,7 +92,8 @@ Files:
 
 **Admin panel:** sales cards (today, 7 days, 30 days, waiting), status tabs (New, Confirmed, Shipped,
 Delivered, Cancelled, Returned), search by ref, phone, name or city, and auto-refresh every 60 s. Each order
-has a next-step button, a ready-made WhatsApp message to the customer, address copy, an Easypaisa "paid"
+has a next-step button, a "Delete this order" (asks for the admin password again; for test orders, real ones
+should be Cancelled instead), a ready-made WhatsApp message to the customer, address copy, an Easypaisa "paid"
 tick, a tracking number, a private note and a history. A link to `/admin/#EV-XXXXXX` opens that order.
 
 **Secrets** (set with `npx wrangler@4 secret put NAME`, never put in code or chat):
@@ -161,7 +162,9 @@ with `MSYS_NO_PATHCONV=1`.
 ## Recent history
 | Commit | What |
 | --- | --- |
-| (2 Jan 2027) | Phone alerts (Web Push) for new orders |
+| (2 Jan 2027) | Delete an order from the admin (password asked again); test data cleared from the live database |
+| c9d8863 | Notification badge |
+| dd73ece | Phone alerts (Web Push) for new orders |
 | ab9ffb2 | Confirm orders on the site, new-order alerts, Visitors analytics in the admin |
 | 8ab726c | HANDOFF.md |
 | ea9b498 | Orders saved on the site, plus the orders admin panel |

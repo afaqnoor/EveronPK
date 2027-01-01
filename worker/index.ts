@@ -19,6 +19,7 @@ import { deviceOf, isBot, isRange, readHits } from "@/lib/visits";
  *   GET   /api/admin/orders            ?status=new|…|open&q=&before=&limit=
  *   GET   /api/admin/orders/EV-XXXXXX  order + history
  *   PATCH /api/admin/orders/EV-XXXXXX  { status?, paid?, tracking?, adminNote? }
+ *   DELETE /api/admin/orders/EV-XXXXXX { password }  removes it for good (asks for the password again)
  *   GET   /api/admin/stats             ?since=ms also lists orders placed after that (new-order alerts)
  *   GET   /api/admin/traffic           ?range=today|7d|30d  visitors, live, top pages/products/clicks
  *   GET   /api/admin/push              phone alerts: public key + devices that have them on
@@ -209,6 +210,18 @@ async function admin(request: Request, env: Env, url: URL, path: string, method:
     if (method === "GET") {
       const order = await db.getOrder(env.DB, ref);
       return order ? json({ order, events: await db.getEvents(env.DB, ref) }) : json({ error: "not_found" }, 404);
+    }
+    if (method === "DELETE") {
+      // deleting can't be undone, so the password is asked again (and wrong tries count towards the lock)
+      const now = Date.now();
+      const hash = await ipHash(request, env);
+      if ((await db.failedLogins(env.DB, hash, now - 15 * 60_000)) >= 8) return json({ error: "locked" }, 429);
+      const b = (await body(request)) as { password?: unknown } | null;
+      if (!(await passwordMatches(typeof b?.password === "string" ? b.password : "", env.ADMIN_PASSWORD))) {
+        await db.recordFailedLogin(env.DB, hash, now);
+        return json({ error: "wrong_password" }, 403);
+      }
+      return (await db.deleteOrder(env.DB, ref)) ? json({ ok: true }) : json({ error: "not_found" }, 404);
     }
     if (method === "PATCH") {
       const b = (await body(request)) as Record<string, unknown> | null;

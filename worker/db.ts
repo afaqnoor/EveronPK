@@ -167,6 +167,12 @@ export async function updateOrder(db: D1Database, ref: string, change: OrderChan
   return getOrder(db, ref);
 }
 
+/** Removes an order and its history for good (test orders). False if there was no such order. */
+export async function deleteOrder(db: D1Database, ref: string) {
+  const [, res] = await db.batch([db.prepare(`DELETE FROM order_events WHERE ref = ?`).bind(ref), db.prepare(`DELETE FROM orders WHERE ref = ?`).bind(ref)]);
+  return (res.meta?.changes ?? 0) > 0;
+}
+
 /** Numbers for the top of the admin panel. Cancelled and returned orders don't count as sales. */
 export async function stats(db: D1Database, now: number) {
   const today = startOfPkDay(now);

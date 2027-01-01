@@ -344,6 +344,7 @@ function Dashboard({ onSignedOut, reload }: { onSignedOut: () => void; reload: n
   const [more, setMore] = useState(false);
   const [openRef, setOpenRef] = useState<string | null>(null);
   const [updated, setUpdated] = useState(0);
+  const [deleted, setDeleted] = useState("");
   const PAGE = 50;
 
   const load = useCallback(
@@ -438,6 +439,12 @@ function Dashboard({ onSignedOut, reload }: { onSignedOut: () => void; reload: n
         </label>
       </section>
 
+      {deleted && (
+        <p role="status" className="mt-4 rounded-xl bg-navy px-4 py-3 text-sm font-semibold text-white">
+          Order {deleted} deleted.
+        </p>
+      )}
+
       {/* list */}
       <section className="mt-4">
         {loading ? (
@@ -498,6 +505,14 @@ function Dashboard({ onSignedOut, reload }: { onSignedOut: () => void; reload: n
             setOrders((list) => list.map((x) => (x.ref === o.ref ? o : x)));
             void load();
           }}
+          onDeleted={(ref) => {
+            setOrders((list) => list.filter((x) => x.ref !== ref));
+            setOpenRef(null);
+            if (location.hash) history.replaceState(null, "", location.pathname);
+            setDeleted(ref);
+            setTimeout(() => setDeleted(""), 4000);
+            void load();
+          }}
           onSignedOut={onSignedOut}
         />
       )}
@@ -519,7 +534,19 @@ function StatusPill({ status }: { status: Status }) {
   return <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ring-1 ${statusStyle[status]}`}>{statusLabel[status]}</span>;
 }
 
-function OrderPanel({ refId, onClose, onChanged, onSignedOut }: { refId: string; onClose: () => void; onChanged: (o: Order) => void; onSignedOut: () => void }) {
+function OrderPanel({
+  refId,
+  onClose,
+  onChanged,
+  onDeleted,
+  onSignedOut,
+}: {
+  refId: string;
+  onClose: () => void;
+  onChanged: (o: Order) => void;
+  onDeleted: (ref: string) => void;
+  onSignedOut: () => void;
+}) {
   const [order, setOrder] = useState<Order | null>(null);
   const [events, setEvents] = useState<OrderEvent[]>([]);
   const [missing, setMissing] = useState(false);
@@ -739,6 +766,8 @@ function OrderPanel({ refId, onClose, onChanged, onSignedOut }: { refId: string;
               </form>
             </section>
 
+            <DeleteOrder refId={refId} onDeleted={onDeleted} onSignedOut={onSignedOut} />
+
             {/* history */}
             <section>
               <h2 className="text-sm font-bold uppercase tracking-wide text-muted">History</h2>
@@ -757,5 +786,63 @@ function OrderPanel({ refId, onClose, onChanged, onSignedOut }: { refId: string;
         )}
       </div>
     </div>
+  );
+}
+
+/** "Delete order", at the bottom of an order: asks for the admin password again, then removes it for good. */
+function DeleteOrder({ refId, onDeleted, onSignedOut }: { refId: string; onDeleted: (ref: string) => void; onSignedOut: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  if (!open) {
+    return (
+      <button type="button" className="text-sm font-semibold text-sale hover:underline" onClick={() => setOpen(true)}>
+        Delete this order…
+      </button>
+    );
+  }
+  return (
+    <form
+      className="rounded-2xl border border-sale/40 bg-sale/5 p-4"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        setBusy(true);
+        setError("");
+        const r = await call(`/api/admin/orders/${refId}`, { method: "DELETE", body: JSON.stringify({ password }) });
+        setBusy(false);
+        if (r.status === 200) return onDeleted(refId);
+        if (r.status === 401) return onSignedOut();
+        setError(r.status === 403 ? "Wrong password." : r.status === 429 ? "Too many wrong tries. Wait 15 minutes." : r.status === 404 ? "This order was already deleted." : "Couldn't delete. Try again.");
+      }}
+    >
+      <p className="font-semibold text-sale">Delete order {refId}?</p>
+      <p className="mt-1 text-sm text-ink-soft">
+        It disappears from the panel and the sales numbers for good, with its history. Use this for test orders; for a real order that
+        didn&apos;t go ahead, mark it <strong>Cancelled</strong> instead, so you keep the record.
+      </p>
+      <label className="mt-3 block">
+        <span className="mb-1.5 block text-sm font-semibold">Admin password, to confirm</span>
+        <input type="password" autoComplete="current-password" className="field" value={password} onChange={(e) => setPassword(e.target.value)} autoFocus />
+      </label>
+      {error && <p className="mt-2 text-sm text-sale">{error}</p>}
+      <div className="mt-3 flex gap-2">
+        <button type="submit" disabled={busy || !password} className="btn min-h-10 bg-sale px-4 text-sm text-white hover:opacity-90 disabled:opacity-60">
+          {busy ? "Deleting…" : "Delete for good"}
+        </button>
+        <button
+          type="button"
+          className="btn btn-outline min-h-10 px-4 text-sm"
+          onClick={() => {
+            setOpen(false);
+            setPassword("");
+            setError("");
+          }}
+        >
+          Keep it
+        </button>
+      </div>
+    </form>
   );
 }
