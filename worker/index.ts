@@ -4,6 +4,8 @@ import { clearCookie, makeSession, passwordMatches, readCookie, SESSION_COOKIE, 
 import * as db from "./db";
 import type { Ctx, Env } from "./env";
 import { notifyNewOrder } from "./notify";
+import { saveHits, traffic } from "./visits";
+import { deviceOf, isBot, isRange, readHits } from "@/lib/visits";
 
 /**
  * The store's server (a Cloudflare Worker). The site itself is static files (env.ASSETS); only
@@ -16,7 +18,9 @@ import { notifyNewOrder } from "./notify";
  *   GET   /api/admin/orders            ?status=new|…|open&q=&before=&limit=
  *   GET   /api/admin/orders/EV-XXXXXX  order + history
  *   PATCH /api/admin/orders/EV-XXXXXX  { status?, paid?, tracking?, adminNote? }
- *   GET   /api/admin/stats
+ *   GET   /api/admin/stats             ?since=ms also lists orders placed after that (new-order alerts)
+ *   GET   /api/admin/traffic           ?range=today|7d|30d  visitors, live, top pages/products/clicks
+ *   POST  /api/t                       the site's own visitor tracker (lib/stats.ts)
  */
 const worker = {
   async fetch(request: Request, env: Env, ctx: Ctx): Promise<Response> {
@@ -71,6 +75,7 @@ async function api(request: Request, env: Env, ctx: Ctx, url: URL): Promise<Resp
   if (method !== "GET" && method !== "HEAD" && !sameOrigin(request, url)) return json({ error: "origin" }, 403);
 
   if (path === "/api/orders" && method === "POST") return createOrder(request, env, ctx, url);
+  if (path === "/api/t" && method === "POST") return collect(request, env, ctx);
 
   if (path.startsWith("/api/admin")) return admin(request, env, url, path, method);
 
@@ -105,6 +110,23 @@ async function createOrder(request: Request, env: Env, ctx: Ctx, url: URL) {
   return json({ ok: true, ref: order.ref, total: order.total }, 201);
 }
 
+/** Visitor hits from lib/stats.ts. Always answers 204 quickly; the saving happens after the reply. */
+async function collect(request: Request, env: Env, ctx: Ctx) {
+  const done = new Response(null, { status: 204, headers: { "cache-control": "no-store" } });
+  const ua = request.headers.get("user-agent") ?? "";
+  if (isBot(ua)) return done;
+  const batch = readHits(await body(request));
+  if (!batch) return done;
+  const cf = (request as Request & { cf?: { city?: string; country?: string } }).cf;
+  const where = {
+    device: deviceOf(ua),
+    city: (cf?.city ?? "").slice(0, 40),
+    country: (cf?.country ?? request.headers.get("cf-ipcountry") ?? "").slice(0, 2),
+  };
+  ctx.waitUntil(saveHits(env.DB, batch, where, Date.now()).catch((e) => console.error("hits", e)));
+  return done;
+}
+
 async function admin(request: Request, env: Env, url: URL, path: string, method: string): Promise<Response> {
   const secure = url.protocol === "https:";
   if (!env.ADMIN_PASSWORD) return json({ error: "not_configured" }, 503);
@@ -129,7 +151,17 @@ async function admin(request: Request, env: Env, url: URL, path: string, method:
 
   if (path === "/api/admin/me") return json({ ok: true });
 
-  if (path === "/api/admin/stats" && method === "GET") return json(await db.stats(env.DB, Date.now()));
+  if (path === "/api/admin/stats" && method === "GET") {
+    const now = Date.now();
+    const since = Number(url.searchParams.get("since"));
+    const fresh = since > 0 ? await db.ordersSince(env.DB, Math.max(since, now - 86_400_000)) : [];
+    return json({ ...(await db.stats(env.DB, now)), fresh, now });
+  }
+
+  if (path === "/api/admin/traffic" && method === "GET") {
+    const range = url.searchParams.get("range");
+    return json(await traffic(env.DB, isRange(range) ? range : "today", Date.now()));
+  }
 
   if (path === "/api/admin/orders" && method === "GET") {
     const s = url.searchParams.get("status") ?? "";

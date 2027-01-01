@@ -189,6 +189,15 @@ export async function stats(db: D1Database, now: number) {
   };
 }
 
+/** Orders placed after a moment (newest first): the admin panel's new-order alerts. */
+export async function ordersSince(db: D1Database, since: number) {
+  const res = await db
+    .prepare(`SELECT ref, created_at AS createdAt, name, city, total FROM orders WHERE created_at > ? ORDER BY created_at DESC LIMIT 10`)
+    .bind(since)
+    .all<{ ref: string; createdAt: number; name: string; city: string; total: number }>();
+  return res.results;
+}
+
 export async function failedLogins(db: D1Database, ipHash: string, since: number) {
   const r = await db.prepare(`SELECT COUNT(*) AS n FROM login_attempts WHERE ip_hash = ? AND at > ?`).bind(ipHash, since).first<{ n: number }>();
   return r?.n ?? 0;

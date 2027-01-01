@@ -1,5 +1,7 @@
+import { hit } from "./stats";
+
 /**
- * Visitor analytics: Google Analytics 4, Microsoft Clarity and the Meta Pixel.
+ * Visitor analytics: the store's own (lib/stats.ts, shown in the admin panel) plus Google Analytics 4, Microsoft Clarity and the Meta Pixel.
  * Does nothing until the IDs are filled in (site.analytics in src/config/site.ts).
  *
  * - GA4 counts visitors and pages, and receives every event below (shop events use GA4's own names,
@@ -103,6 +105,15 @@ export function track(event: EventName, data: EventData = {}) {
   if (value !== undefined) params.value = value;
   if (items) params.items = items.map((i) => ({ item_id: i.id, item_name: i.name, item_category: i.category, price: i.price, quantity: i.quantity }));
   window.gtag?.("event", event, params);
+
+  // the store's own numbers (admin panel → Visitors): the product, button or search words, and where
+  const str = (v: unknown) => (typeof v === "string" || typeof v === "number" ? String(v) : "");
+  // (generate_lead is the same moment as purchase, so it isn't counted twice)
+  if (event !== "generate_lead") hit(event, {
+    label: items?.[0]?.id ?? (str(rest.label) || str(rest.search_term) || str(rest.item_id) || str(rest.sort) || str(rest.category) || str(rest.fields) || str(rest.method)),
+    area: str(rest.area) || str(rest.source) || str(rest.item_list_name) || (event === "contact" ? "" : str(rest.method)),
+    value,
+  });
 
   // Clarity: the event (to filter recordings by), plus the product or label as a tag
   if (window.clarity) {

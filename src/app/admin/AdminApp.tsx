@@ -3,12 +3,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { formatPrice } from "@/lib/format";
 import { customerMessage, STATUSES, statusLabel, waNumber, type Order, type OrderEvent, type Status } from "@/lib/orders";
+import { setCounting } from "@/lib/stats";
 import { CloseIcon, SearchIcon, WhatsAppIcon } from "@/components/Icons";
+import { Traffic } from "./Traffic";
 
 /**
  * Orders admin: sign in, see the numbers, find an order, move it along (confirm → ship → deliver),
  * message the customer on WhatsApp, mark Easypaisa payments and add the courier tracking number.
  * Covers the whole screen, so the shop's header and footer stay out of the way.
+ *
+ * Two views: Orders, and Visitors (Traffic.tsx). While the panel is open, a new order anywhere
+ * rings a chime, pops up a card, shows a phone/desktop notification (once allowed) and puts
+ * "(1) New order" in the tab title.
  */
 
 type Stats = {
@@ -73,7 +79,7 @@ export function AdminApp() {
     <div data-no-track className="fixed inset-0 z-[100] overflow-y-auto bg-mist text-ink" data-lenis-prevent>
       {state === "checking" && <p className="p-10 text-center text-muted">Loading…</p>}
       {state === "signed-out" && <Login onDone={() => setState("signed-in")} />}
-      {state === "signed-in" && <Dashboard onSignedOut={() => setState("signed-out")} />}
+      {state === "signed-in" && <Shell onSignedOut={() => setState("signed-out")} />}
       {state === "not-configured" && (
         <Centered title="Admin panel not set up yet">
           The admin password hasn&apos;t been set. On the computer with the project, run <code className="rounded bg-cloud px-1.5 py-0.5">npx wrangler@4 secret put ADMIN_PASSWORD</code>{" "}
@@ -134,7 +140,218 @@ function Login({ onDone }: { onDone: () => void }) {
   );
 }
 
-function Dashboard({ onSignedOut }: { onSignedOut: () => void }) {
+type Fresh = { ref: string; createdAt: number; name: string; city: string; total: number };
+
+/** A short two-note chime made in the browser (no sound file to load). */
+let audio: AudioContext | null = null;
+function unlockSound() {
+  try {
+    audio ??= new AudioContext();
+    if (audio.state === "suspended") void audio.resume();
+  } catch {
+    /* no Web Audio */
+  }
+}
+function chime() {
+  if (!audio) return;
+  const t = audio.currentTime;
+  [880, 1318.5].forEach((freq, i) => {
+    const o = audio!.createOscillator();
+    const g = audio!.createGain();
+    o.frequency.value = freq;
+    o.type = "sine";
+    g.gain.setValueAtTime(0.0001, t + i * 0.18);
+    g.gain.exponentialRampToValueAtTime(0.35, t + i * 0.18 + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.18 + 0.6);
+    o.connect(g).connect(audio!.destination);
+    o.start(t + i * 0.18);
+    o.stop(t + i * 0.18 + 0.65);
+  });
+}
+
+const canNotify = () => typeof Notification !== "undefined";
+
+function Shell({ onSignedOut }: { onSignedOut: () => void }) {
+  const [view, setView] = useState<"orders" | "visitors">("orders");
+  const [toasts, setToasts] = useState<Fresh[]>([]);
+  const [unseen, setUnseen] = useState(0);
+  const [reload, setReload] = useState(0);
+  const [permission, setPermission] = useState<NotificationPermission | "unsupported">("default");
+  const seen = useRef(0);
+
+  // the owner's own browsing on this device shouldn't count as visitors
+  useEffect(() => setCounting(false), []);
+
+  useEffect(() => {
+    let live = true;
+    queueMicrotask(() => live && setPermission(canNotify() ? Notification.permission : "unsupported"));
+    // browsers only allow sound after a tap or click on the page
+    window.addEventListener("pointerdown", unlockSound);
+    window.addEventListener("keydown", unlockSound);
+    return () => {
+      live = false;
+      window.removeEventListener("pointerdown", unlockSound);
+      window.removeEventListener("keydown", unlockSound);
+    };
+  }, []);
+
+  // check for new orders every 15 s (also while the tab is in the background)
+  useEffect(() => {
+    let live = true;
+    const poll = async () => {
+      const r = await call<{ now: number; fresh: Fresh[] }>(`/api/admin/stats${seen.current ? `?since=${seen.current}` : ""}`);
+      if (!live) return;
+      if (r.status === 401) return onSignedOut();
+      if (!r.data) return;
+      if (!seen.current) {
+        seen.current = r.data.now;
+        return;
+      }
+      const fresh = r.data.fresh ?? [];
+      if (!fresh.length) return;
+      seen.current = Math.max(seen.current, ...fresh.map((o) => o.createdAt));
+      setToasts((t) => [...fresh, ...t].slice(0, 4));
+      setUnseen((n) => n + fresh.length);
+      setReload((n) => n + 1);
+      chime();
+      navigator.vibrate?.([200, 100, 200]);
+      if (canNotify() && Notification.permission === "granted") {
+        for (const o of fresh.slice(0, 3)) {
+          try {
+            const n = new Notification(`New order ${o.ref} · ${formatPrice(o.total)}`, { body: `${o.name}, ${o.city}`, tag: o.ref, icon: "/icon-192.png" });
+            n.onclick = () => {
+              window.focus();
+              location.hash = o.ref;
+              n.close();
+            };
+          } catch {
+            /* some phones only allow notifications from an installed app */
+          }
+        }
+      }
+    };
+    void poll();
+    const every = setInterval(() => void poll(), 15_000);
+    return () => {
+      live = false;
+      clearInterval(every);
+    };
+  }, [onSignedOut]);
+
+  // "(2) New order" in the tab title until you look at the panel
+  useEffect(() => {
+    const base = "Everon admin";
+    document.title = unseen ? `(${unseen}) New order · ${base}` : base;
+    const seenIt = () => document.visibilityState === "visible" && document.hasFocus() && setUnseen(0);
+    window.addEventListener("focus", seenIt);
+    document.addEventListener("visibilitychange", seenIt);
+    return () => {
+      window.removeEventListener("focus", seenIt);
+      document.removeEventListener("visibilitychange", seenIt);
+    };
+  }, [unseen]);
+
+  return (
+    <div className="mx-auto max-w-6xl px-4 pb-16 pt-5 sm:px-6">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-4">
+          <p className="font-display text-xl font-bold">
+            EVERON<span className="text-gold-deep">pk</span> <span className="text-base font-semibold text-muted">· Admin</span>
+          </p>
+          <nav className="flex rounded-full bg-white p-1 ring-1 ring-line" aria-label="Admin sections">
+            {(
+              [
+                ["orders", "Orders"],
+                ["visitors", "Visitors"],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={view === id}
+                onClick={() => setView(id)}
+                className={`rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${view === id ? "bg-navy text-white" : "text-ink-soft hover:text-ink"}`}
+              >
+                {label}
+              </button>
+            ))}
+          </nav>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {permission === "default" && (
+            <button
+              type="button"
+              className="chip min-h-10 border-gold! bg-cream!"
+              onClick={async () => {
+                unlockSound();
+                chime();
+                try {
+                  setPermission(await Notification.requestPermission());
+                } catch {
+                  setPermission("denied");
+                }
+              }}
+            >
+              🔔 Turn on order alerts
+            </button>
+          )}
+          {permission === "granted" && <span className="chip min-h-10 cursor-default">🔔 Alerts on</span>}
+          <button
+            type="button"
+            className="chip min-h-10"
+            onClick={async () => {
+              await call("/api/admin/logout", { method: "POST" });
+              onSignedOut();
+            }}
+          >
+            Sign out
+          </button>
+        </div>
+      </header>
+      {permission === "denied" && (
+        <p className="mt-3 rounded-xl bg-cream p-3 text-xs text-ink-soft">
+          Notifications are blocked for this site in your browser settings. You&apos;ll still hear a chime and see a pop-up while this page is open.
+        </p>
+      )}
+
+      <div className="mt-5">{view === "orders" ? <Dashboard onSignedOut={onSignedOut} reload={reload} /> : <Traffic onSignedOut={onSignedOut} />}</div>
+
+      {/* new-order pop-ups */}
+      <div className="pointer-events-none fixed bottom-4 right-4 z-[120] flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-2" aria-live="assertive">
+        {toasts.map((o) => (
+          <div key={o.ref} className="pointer-events-auto flex items-start gap-3 rounded-2xl bg-navy p-4 text-white shadow-2xl">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gold text-navy-deep" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M6 7h12l1 13H5L6 7Z" />
+                <path d="M9 7a3 3 0 0 1 6 0" />
+              </svg>
+            </span>
+            <button
+              type="button"
+              className="min-w-0 flex-1 text-left"
+              onClick={() => {
+                setView("orders");
+                location.hash = o.ref;
+                setToasts((t) => t.filter((x) => x.ref !== o.ref));
+              }}
+            >
+              <span className="block font-bold">New order {o.ref}</span>
+              <span className="block truncate text-sm text-white/80">
+                {o.name}, {o.city} · {formatPrice(o.total)}
+              </span>
+              <span className="mt-1 block text-xs font-semibold text-gold">Open order →</span>
+            </button>
+            <button type="button" aria-label="Dismiss" className="text-white/60 hover:text-white" onClick={() => setToasts((t) => t.filter((x) => x.ref !== o.ref))}>
+              <CloseIcon size={18} />
+            </button>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Dashboard({ onSignedOut, reload }: { onSignedOut: () => void; reload: number }) {
   const [stats, setStats] = useState<Stats | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
   const [tab, setTab] = useState<Tab>("open");
@@ -171,7 +388,7 @@ function Dashboard({ onSignedOut }: { onSignedOut: () => void }) {
       clearTimeout(t);
       clearInterval(every);
     };
-  }, [load, q]);
+  }, [load, q, reload]);
 
   // a link like /admin/#EV-ABC123 (from the new-order notification) opens that order
   useEffect(() => {
@@ -188,33 +405,16 @@ function Dashboard({ onSignedOut }: { onSignedOut: () => void }) {
   const tabCount = (t: Tab) => (t === "all" ? undefined : t === "open" ? (counts.new ?? 0) + (counts.confirmed ?? 0) + (counts.shipped ?? 0) : counts[t]);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-16 pt-5 sm:px-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p className="font-display text-xl font-bold">
-            EVERON<span className="text-gold-deep">pk</span> <span className="text-base font-semibold text-muted">· Orders</span>
-          </p>
-          <p className="text-xs text-muted">{updated ? `Updated ${when(updated)} · refreshes every minute` : " "}</p>
-        </div>
-        <div className="flex gap-2">
-          <button type="button" className="chip min-h-10" onClick={() => void load()}>
-            Refresh
-          </button>
-          <button
-            type="button"
-            className="chip min-h-10"
-            onClick={async () => {
-              await call("/api/admin/logout", { method: "POST" });
-              onSignedOut();
-            }}
-          >
-            Sign out
-          </button>
-        </div>
-      </header>
+    <div>
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-xs text-muted">{updated ? `Updated ${when(updated)} · new orders show up within 15 seconds` : " "}</p>
+        <button type="button" className="chip min-h-9" onClick={() => void load()}>
+          Refresh
+        </button>
+      </div>
 
       {/* numbers */}
-      <section className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <section className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label="Today" orders={stats?.today.orders} total={stats?.today.total} />
         <StatCard label="Last 7 days" orders={stats?.week.orders} total={stats?.week.total} />
         <StatCard label="Last 30 days" orders={stats?.month.orders} total={stats?.month.total} />

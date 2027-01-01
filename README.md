@@ -1,8 +1,8 @@
 # Everon: online store (everonpk.com)
 
 Storefront for Everon, a Pakistani watch and lifestyle label. Customers browse, add to cart and check out;
-each order is saved to the store's database and also handed to WhatsApp with every detail filled in
-(Cash on Delivery or Easypaisa). The site is static files plus a small Cloudflare Worker for orders and the
+the order is confirmed on the site and saved to the store's database (Cash on Delivery or Easypaisa);
+ordering on WhatsApp is still offered as an option. The site is static files plus a small Cloudflare Worker for orders and the
 admin panel at `/admin/`.
 
 > **New here?** Read [HANDOFF.md](HANDOFF.md) first: current state, decisions, orders, analytics and what is left.

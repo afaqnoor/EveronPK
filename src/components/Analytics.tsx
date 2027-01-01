@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { site } from "@/config/site";
 import { analyticsIds, clickLabel, pendingPixel, track } from "@/lib/analytics";
+import { hit } from "@/lib/stats";
 
 /**
  * Google Analytics 4 + Microsoft Clarity + Meta Pixel. Nothing is loaded until the IDs are set in
@@ -18,12 +19,16 @@ import { analyticsIds, clickLabel, pendingPixel, track } from "@/lib/analytics";
  */
 export function Analytics() {
   const { ga4, metaPixel, clarity } = analyticsIds(site.analytics);
-  const on = Boolean(ga4 || metaPixel || clarity);
   const pathname = usePathname();
   const first = useRef(true);
 
   // The Pixel only counts the first page view by itself; count client-side navigations too.
   // (GA4 tracks these automatically through its enhanced measurement setting, Clarity by itself.)
+  // the store's own page count (admin panel → Visitors), on the first page and every one after
+  useEffect(() => {
+    hit("page_view");
+  }, [pathname]);
+
   useEffect(() => {
     if (first.current) {
       first.current = false;
@@ -32,8 +37,8 @@ export function Analytics() {
     window.fbq?.("track", "PageView");
   }, [pathname]);
 
+  // the click tracker always runs: it feeds the admin panel's numbers even without Google Analytics
   useEffect(() => {
-    if (!on) return;
     const onClick = (e: MouseEvent) => {
       const el = (e.target as HTMLElement | null)?.closest?.<HTMLElement>("a, button, summary, [role='button'], [role='radio'], [role='tab']");
       if (!el || el.closest("[data-no-track]")) return;
@@ -54,7 +59,7 @@ export function Analytics() {
     };
     document.addEventListener("click", onClick, { capture: true });
     return () => document.removeEventListener("click", onClick, { capture: true });
-  }, [on]);
+  }, []);
 
   return (
     <>

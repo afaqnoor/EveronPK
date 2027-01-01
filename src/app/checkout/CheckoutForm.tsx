@@ -41,7 +41,9 @@ export function CheckoutForm() {
   const s = useCart();
   const [f, setForm] = useState<Form>(() => (typeof window === "undefined" ? blankForm : loadSaved()));
   const [errors, setErrors] = useState<Errors>({});
-  const [placed, setPlaced] = useState<{ orderId: string; link: string; total: number; saved: Saved } | null>(null);
+  const [placed, setPlaced] = useState<Placed | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState<"" | "too_many" | "offline">("");
   // a field people never see or fill in; bots that fill every field give themselves away (see readOrder)
   const [website, setWebsite] = useState("");
   const uid = useId();
@@ -80,8 +82,12 @@ export function CheckoutForm() {
     );
   }
 
-  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  /**
+   * "site": the order is saved on our server and confirmed right here (the main button).
+   * "whatsapp": the same, and WhatsApp opens with the order too (for people who'd rather chat).
+   */
+  const submit = (via: "site" | "whatsapp") => {
+    if (busy) return;
     const errs = validateOrder(f);
     setErrors(errs);
     const first = Object.keys(errs)[0];
@@ -91,24 +97,53 @@ export function CheckoutForm() {
       return;
     }
     const ref = orderRef();
-    const link = waLink(orderMessage(ref, f, s));
-    try {
-      const { name, phone, email, city, otherCity, address } = f;
-      window.localStorage.setItem(SAVED_CUSTOMER_KEY, JSON.stringify({ name, phone, email, city, otherCity, address }));
-      window.sessionStorage.removeItem(CHECKOUT_DRAFT_KEY);
-    } catch {
-      /* storage blocked: the details just aren't remembered for next time */
+    const summary = s;
+    const form = f;
+    const items = summary.items.map((i) => itemOf(i.product, i.qty));
+    const phone = form.phone;
+    const done = (orderId: string) => {
+      try {
+        const { name, phone, email, city, otherCity, address } = form;
+        window.localStorage.setItem(SAVED_CUSTOMER_KEY, JSON.stringify({ name, phone, email, city, otherCity, address }));
+        window.sessionStorage.removeItem(CHECKOUT_DRAFT_KEY);
+      } catch {
+        /* storage blocked: the details just aren't remembered for next time */
+      }
+      track("generate_lead", { value: summary.total, items, area: via });
+      track("purchase", { transaction_id: orderId, value: summary.total, shipping: summary.delivery, items, payment_type: form.payment, city: form.city === "Other" ? "Other" : form.city, area: via });
+      cart.clear();
+    };
+    setFailed("");
+    const saving = saveOrder({ ref, form, lines: summary.items.map((i) => ({ slug: i.slug, qty: i.qty })), website });
+
+    if (via === "whatsapp") {
+      // WhatsApp has to open in the same tap (browsers block a new tab opened later); the order is saved too
+      const link = waLink(orderMessage(ref, form, summary));
+      window.open(link, "_blank", "noopener,noreferrer");
+      done(ref);
+      setPlaced({ orderId: ref, link, total: summary.total, phone, payment: form.payment, via, saved: "saving" });
+      saving.then((r) => setPlaced((p) => p && { ...p, orderId: r.ref ?? p.orderId, saved: r.saved ? "saved" : "failed" }));
+      return;
     }
-    // 1. the order goes to our server straight away (it reaches the admin panel even if WhatsApp is never sent)…
-    const saving = saveOrder({ ref, form: f, lines: s.items.map((i) => ({ slug: i.slug, qty: i.qty })), website });
-    // 2. …and WhatsApp opens in the same tap (it has to happen right away, or browsers block the new tab)
-    window.open(link, "_blank", "noopener,noreferrer");
-    const items = s.items.map((i) => itemOf(i.product, i.qty));
-    track("generate_lead", { value: s.total, items });
-    track("purchase", { transaction_id: ref, value: s.total, shipping: s.delivery, items, payment_type: f.payment, city: f.city === "Other" ? "Other" : f.city });
-    setPlaced({ orderId: ref, link, total: s.total, saved: "saving" });
-    cart.clear();
-    saving.then((r) => setPlaced((p) => p && { ...p, orderId: r.ref ?? p.orderId, saved: r.saved ? "saved" : "failed" }));
+
+    // on the site: wait for the server to confirm; if it can't be reached, keep the cart and say so
+    setBusy(true);
+    void saving.then((r) => {
+      setBusy(false);
+      if (!r.saved) {
+        setFailed(r.error === "too_many" ? "too_many" : "offline");
+        track("checkout_error", { fields: `server_${r.error ?? "offline"}`, count: 1 });
+        return;
+      }
+      const orderId = r.ref ?? ref;
+      done(orderId);
+      setPlaced({ orderId, link: waLink(orderMessage(orderId, form, summary)), total: summary.total, phone, payment: form.payment, via, saved: "saved" });
+    });
+  };
+
+  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    submit("site");
   };
 
   const field = (k: keyof Form) => ({
@@ -144,8 +179,8 @@ export function CheckoutForm() {
         <div className="flex items-start gap-3 rounded-2xl bg-cream p-4 text-sm text-ink-soft sm:p-5">
           <WhatsAppIcon size={22} className="mt-0.5 shrink-0 text-wa" />
           <p>
-            <strong className="text-ink">How it works:</strong> when you place your order, WhatsApp opens with your order details filled in. Just
-            press <strong>send</strong> and our team will confirm your order and delivery time.
+            <strong className="text-ink">How it works:</strong> fill in your details and press <strong>Confirm order</strong>. Your order is placed
+            right here, no account needed. We then message or call you on WhatsApp to confirm the delivery time.
           </p>
         </div>
 
@@ -290,14 +325,34 @@ export function CheckoutForm() {
             <dd className="font-display text-xl font-bold">{formatPrice(s.total)}</dd>
           </div>
         </dl>
-        <button type="submit" className="btn btn-wa mt-6 w-full">
-          <WhatsAppIcon size={20} /> Place order on WhatsApp
+        {failed && (
+          <div role="alert" className="mt-5 rounded-xl border border-sale/40 bg-sale/5 p-3 text-sm">
+            <p className="font-semibold text-sale">
+              {failed === "too_many" ? "Too many orders from this connection. Please wait a few minutes." : "We couldn't place your order. Check your internet and try again."}
+            </p>
+            <p className="mt-1 text-ink-soft">Or send it to us on WhatsApp with the button below.</p>
+          </div>
+        )}
+        <button type="submit" disabled={busy} aria-busy={busy} className="btn btn-primary mt-6 w-full disabled:opacity-70">
+          {busy ? (
+            "Placing your order…"
+          ) : (
+            <>
+              <CheckIcon size={20} /> Confirm order · {formatPrice(s.total)}
+            </>
+          )}
         </button>
         <p className="mt-3 text-center text-xs text-muted">
           {f.payment === "cod"
             ? "Pay cash when your watch arrives."
-            : `We confirm your order on WhatsApp, then you send ${formatPrice(s.total)} to Easypaisa ${site.easypaisa.display}.`}
+            : `After we confirm, send ${formatPrice(s.total)} to Easypaisa ${site.easypaisa.display}.`}
         </p>
+        <div className="my-4 flex items-center gap-3 text-xs text-muted">
+          <span className="h-px flex-1 bg-line" /> or <span className="h-px flex-1 bg-line" />
+        </div>
+        <button type="button" disabled={busy} onClick={() => submit("whatsapp")} className="btn btn-outline w-full disabled:opacity-70">
+          <WhatsAppIcon size={20} className="text-wa" /> Order on WhatsApp instead
+        </button>
         <p className="mt-2 text-center text-xs text-muted">
           Damaged or wrong watch? We replace it free.{" "}
           <Link href="/policies/returns" className="underline underline-offset-2 hover:text-gold-deep">
@@ -310,13 +365,14 @@ export function CheckoutForm() {
 }
 
 type Saved = "saving" | "saved" | "failed";
+type Placed = { orderId: string; link: string; total: number; phone: string; payment: string; via: "site" | "whatsapp"; saved: Saved };
 
 /**
  * Sends the order to the store's server (worker/index.ts → the orders database). Never throws: if the
  * server can't be reached (a weak connection, or a host without the server), the customer is asked to
  * send the WhatsApp message instead, which carries the same order.
  */
-async function saveOrder(payload: { ref: string; form: Form; lines: { slug: string; qty: number }[]; website: string }): Promise<{ saved: boolean; ref?: string }> {
+async function saveOrder(payload: { ref: string; form: Form; lines: { slug: string; qty: number }[]; website: string }): Promise<{ saved: boolean; ref?: string; error?: string }> {
   const stop = new AbortController();
   const timer = setTimeout(() => stop.abort(), 15_000);
   try {
@@ -327,8 +383,8 @@ async function saveOrder(payload: { ref: string; form: Form; lines: { slug: stri
       keepalive: true,
       signal: stop.signal,
     });
-    const data = (await res.json().catch(() => ({}))) as { ok?: boolean; ref?: string };
-    return { saved: res.ok && data.ok === true, ref: typeof data.ref === "string" ? data.ref : undefined };
+    const data = (await res.json().catch(() => ({}))) as { ok?: boolean; ref?: string; error?: string };
+    return { saved: res.ok && data.ok === true, ref: typeof data.ref === "string" ? data.ref : undefined, error: typeof data.error === "string" ? data.error : undefined };
   } catch {
     return { saved: false };
   } finally {
@@ -336,11 +392,12 @@ async function saveOrder(payload: { ref: string; form: Form; lines: { slug: stri
   }
 }
 
-function Confirmation({ orderId, link, total, saved }: { orderId: string; link: string; total: number; saved: Saved }) {
+function Confirmation({ orderId, link, total, phone, payment, via, saved }: Placed) {
   // the page gets much shorter here; jump (not smooth-scroll) to the top so the message is in view
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, []);
+  const easypaisa = payment === "easypaisa";
   return (
     <div className="mx-auto max-w-xl py-6 text-center">
       <span
@@ -354,10 +411,28 @@ function Confirmation({ orderId, link, total, saved }: { orderId: string; link: 
           <>
             <h2 className="mt-6 font-display text-2xl font-extrabold sm:text-3xl">Thank you! Your order is placed</h2>
             <p className="mt-3 text-ink-soft">
-              We&apos;ve received your order <strong className="text-ink">{orderId}</strong> ({formatPrice(total)}). Our team will confirm it on WhatsApp
-              at the number you gave us, usually within a few minutes.
+              Order number <strong className="text-ink">{orderId}</strong> · {formatPrice(total)}
             </p>
-            <p className="mt-2 text-sm text-muted">Pressing send in WhatsApp as well helps us confirm it even faster.</p>
+            <ol className="mx-auto mt-6 max-w-md space-y-3 rounded-2xl bg-mist p-5 text-left text-sm text-ink-soft">
+              <li className="flex gap-3">
+                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-navy text-xs font-bold text-white">1</span>
+                <span>
+                  We message or call you on <strong className="text-ink">{phone}</strong> to confirm your order, usually within a few minutes.
+                </span>
+              </li>
+              {easypaisa && (
+                <li className="flex gap-3">
+                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-navy text-xs font-bold text-white">2</span>
+                  <span>
+                    Then send <strong className="text-ink">{formatPrice(total)}</strong> to Easypaisa <strong className="text-ink">{site.easypaisa.display}</strong>.
+                  </span>
+                </li>
+              )}
+              <li className="flex gap-3">
+                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-navy text-xs font-bold text-white">{easypaisa ? 3 : 2}</span>
+                <span>Your watch ships, and we send you the courier tracking number.{easypaisa ? "" : " Pay cash when it arrives."}</span>
+              </li>
+            </ol>
           </>
         ) : saved === "saving" ? (
           <>
@@ -377,14 +452,16 @@ function Confirmation({ orderId, link, total, saved }: { orderId: string; link: 
         )}
       </div>
       <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-        <a href={link} target="_blank" rel="noopener noreferrer" className="btn btn-wa">
-          <WhatsAppIcon size={20} /> Open WhatsApp again
-        </a>
-        <Link href="/shop" className="btn btn-outline">
+        <Link href="/shop" className="btn btn-primary">
           Continue shopping
         </Link>
+        <a href={link} target="_blank" rel="noopener noreferrer" className="btn btn-outline">
+          <WhatsAppIcon size={20} className="text-wa" /> {via === "whatsapp" ? "Open WhatsApp again" : "Chat with us on WhatsApp"}
+        </a>
       </div>
-      <p className="mt-6 text-sm text-muted">WhatsApp didn&apos;t open? Use the button above, or message us at {site.whatsappDisplay} with your order reference.</p>
+      <p className="mt-6 text-sm text-muted">
+        Questions? Message us on WhatsApp at {site.whatsappDisplay} ({site.hours}) with your order number.
+      </p>
     </div>
   );
 }
