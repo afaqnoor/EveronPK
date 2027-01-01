@@ -26,7 +26,9 @@ self.addEventListener("push", (event) => {
       renotify: Boolean(data.tag),
       requireInteraction: true,
       icon: "/icon-192.png",
-      badge: "/icon-192.png",
+      // the small status-bar icon: Android shows only its shape in white, so it's the plain mark on
+      // transparent (scripts/make-badge.mjs); the colour logo above is the big picture in the notification
+      badge: "/admin/badge-96.png",
       vibrate: [200, 100, 200, 100, 300],
       data: { url: data.url || "/admin/" },
     })
