@@ -62,6 +62,11 @@ How an order flows:
 3. The Worker validates the order and **re-prices it from `products.ts`**, so the prices the browser sends are
    ignored. It also checks the origin, rate-limits to 8 orders per 10 minutes per IP, catches double
    submits, and has a honeypot field for bots. Then it saves the order to D1 with a ref like `EV-AB12CD`.
+   While it saves, the button plays a delivery-truck animation (`components/OrderButton.tsx`, CSS under
+   "order button" in globals.css): the truck drives in, a parcel drops on, the road moves until the server
+   answers, then the truck drives off and "Order placed" shows. It waits as long as the server needs; on a
+   failure it goes back to the normal button. The cart is cleared only at the end, or the page would switch
+   to "cart is empty" mid-animation.
 4. The customer sees "Thank you! Your order is placed" with the ref and the next steps (we contact them on
    their number; Easypaisa customers then pay).
 5. **New-order alerts in the admin panel** (`Shell` in AdminApp.tsx): it polls `/api/admin/stats?since=` every
@@ -162,7 +167,8 @@ with `MSYS_NO_PATHCONV=1`.
 ## Recent history
 | Commit | What |
 | --- | --- |
-| (2 Jan 2027) | Delete an order from the admin (password asked again); test data cleared from the live database |
+| (2 Jan 2027) | Truck animation on the checkout's Confirm order button (components/OrderButton.tsx) |
+| 16c67d2 | Delete an order from the admin (password asked again); test data cleared from the live database |
 | c9d8863 | Notification badge |
 | dd73ece | Phone alerts (Web Push) for new orders |
 | ab9ffb2 | Confirm orders on the site, new-order alerts, Visitors analytics in the admin |

@@ -23,6 +23,7 @@ import {
 import { itemOf, track } from "@/lib/analytics";
 import { ArrowRight, CheckIcon, WhatsAppIcon } from "@/components/Icons";
 import { Img } from "@/components/Img";
+import { OrderButton, type OrderPhase } from "@/components/OrderButton";
 
 function loadSaved(): Form {
   try {
@@ -42,7 +43,8 @@ export function CheckoutForm() {
   const [f, setForm] = useState<Form>(() => (typeof window === "undefined" ? blankForm : loadSaved()));
   const [errors, setErrors] = useState<Errors>({});
   const [placed, setPlaced] = useState<Placed | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [phase, setPhase] = useState<OrderPhase>("idle");
+  const busy = phase !== "idle";
   const [failed, setFailed] = useState<"" | "too_many" | "offline">("");
   // a field people never see or fill in; bots that fill every field give themselves away (see readOrder)
   const [website, setWebsite] = useState("");
@@ -126,18 +128,32 @@ export function CheckoutForm() {
       return;
     }
 
-    // on the site: wait for the server to confirm; if it can't be reached, keep the cart and say so
-    setBusy(true);
+    // on the site: the truck drives in while the server saves the order (OrderButton); once it's
+    // saved the truck drives off, then the thank-you page. If it can't be saved, keep the cart and say so.
+    setPhase("loading");
+    const started = Date.now();
+    const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     void saving.then((r) => {
-      setBusy(false);
       if (!r.saved) {
+        setPhase("idle");
         setFailed(r.error === "too_many" ? "too_many" : "offline");
         track("checkout_error", { fields: `server_${r.error ?? "offline"}`, count: 1 });
         return;
       }
       const orderId = r.ref ?? ref;
-      done(orderId);
-      setPlaced({ orderId, link: waLink(orderMessage(orderId, form, summary)), total: summary.total, phone, payment: form.payment, via, saved: "saved" });
+      const finish = () => {
+        done(orderId); // (clears the cart, so only now: the checkout would otherwise show "cart is empty")
+        setPlaced({ orderId, link: waLink(orderMessage(orderId, form, summary)), total: summary.total, phone, payment: form.payment, via, saved: "saved" });
+      };
+      if (still) return finish();
+      // let the parcel land first (about 1.2 s), then drive off (0.75 s) and show "Order placed" (0.9 s)
+      setTimeout(() => {
+        setPhase("leaving");
+        setTimeout(() => {
+          setPhase("done");
+          setTimeout(finish, 900);
+        }, 750);
+      }, Math.max(0, 1250 - (Date.now() - started)));
     });
   };
 
@@ -333,15 +349,9 @@ export function CheckoutForm() {
             <p className="mt-1 text-ink-soft">Or send it to us on WhatsApp with the button below.</p>
           </div>
         )}
-        <button type="submit" disabled={busy} aria-busy={busy} className="btn btn-primary mt-6 w-full disabled:opacity-70">
-          {busy ? (
-            "Placing your order…"
-          ) : (
-            <>
-              <CheckIcon size={20} /> Confirm order · {formatPrice(s.total)}
-            </>
-          )}
-        </button>
+        <OrderButton phase={phase}>
+          <CheckIcon size={20} /> Confirm order · {formatPrice(s.total)}
+        </OrderButton>
         <p className="mt-3 text-center text-xs text-muted">
           {f.payment === "cod"
             ? "Pay cash when your watch arrives."

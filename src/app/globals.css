@@ -767,3 +767,165 @@
     transform: rotate(360deg);
   }
 }
+
+/* ---------- order button (components/OrderButton.tsx) ----------
+   Confirm order → the label lifts away, a truck drives in, a parcel drops onto it, the road moves
+   until the order is saved (loading), the truck drives off (leaving), then "Order placed" (done). */
+.order-btn {
+  min-height: 3.5rem;
+}
+.order-btn:disabled {
+  opacity: 1;
+  cursor: progress;
+}
+.order-btn-label,
+.order-btn-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition:
+    opacity 0.3s,
+    transform 0.4s var(--ease-out-soft);
+}
+.order-btn:not([data-phase="idle"]) .order-btn-label {
+  opacity: 0;
+  transform: translateY(-14px);
+}
+.order-btn-done {
+  position: absolute;
+  inset: 0;
+  justify-content: center;
+  opacity: 0;
+  transform: scale(0.85);
+}
+.order-btn[data-phase="done"] .order-btn-done {
+  opacity: 1;
+  transform: none;
+}
+.order-btn-scene {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.order-btn[data-phase="loading"] .order-btn-scene,
+.order-btn[data-phase="leaving"] .order-btn-scene {
+  opacity: 1;
+}
+.order-road {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 9px;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, rgb(10 21 39 / 0.45) 0 12px, transparent 12px 24px);
+  animation: order-road 0.35s linear infinite;
+  transition: opacity 0.4s;
+}
+.order-btn[data-phase="leaving"] .order-road {
+  opacity: 0;
+}
+.order-truck {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  width: 64px;
+  height: 30px;
+  transform: translateX(-50%);
+}
+.order-truck svg {
+  display: block;
+  overflow: visible;
+}
+.order-btn[data-phase="loading"] .order-truck {
+  animation:
+    order-truck-in 0.65s var(--ease-out-soft) both,
+    order-truck-bump 0.3s 0.65s ease-in-out infinite alternate;
+}
+.order-btn[data-phase="leaving"] .order-truck {
+  animation: order-truck-out 0.75s cubic-bezier(0.55, 0, 0.9, 0.35) both;
+}
+.order-wheel {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.order-btn[data-phase="loading"] .order-wheel,
+.order-btn[data-phase="leaving"] .order-wheel {
+  animation: turn 0.45s linear infinite;
+}
+.order-btn[data-phase="leaving"] .order-wheel {
+  animation-duration: 0.2s;
+}
+/* the parcel: cream box, gold tape, lands on the flatbed */
+.order-parcel {
+  position: absolute;
+  left: 13px;
+  bottom: 13px;
+  width: 20px;
+  height: 14px;
+  border-radius: 2px;
+  background:
+    linear-gradient(90deg, transparent 8px, var(--color-gold-deep) 8px 12px, transparent 12px),
+    #fff8ea;
+  box-shadow: inset 0 0 0 1.5px var(--color-navy-deep);
+  opacity: 0;
+}
+.order-btn[data-phase="loading"] .order-parcel {
+  animation: order-parcel-drop 0.55s 0.6s cubic-bezier(0.3, 0, 0.6, 1) both;
+}
+.order-btn[data-phase="leaving"] .order-parcel {
+  opacity: 1;
+}
+
+@keyframes order-road {
+  to {
+    background-position: -24px 0;
+  }
+}
+@keyframes order-truck-in {
+  from {
+    transform: translateX(calc(-50% - 260px));
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes order-truck-bump {
+  from {
+    transform: translate(-50%, 0);
+  }
+  to {
+    transform: translate(-50%, -1.5px);
+  }
+}
+@keyframes order-truck-out {
+  0% {
+    transform: translateX(-50%);
+  }
+  20% {
+    transform: translateX(calc(-50% - 8px));
+  }
+  100% {
+    transform: translateX(calc(-50% + 320px));
+  }
+}
+@keyframes order-parcel-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-34px) rotate(-18deg);
+  }
+  15% {
+    opacity: 1;
+  }
+  70% {
+    transform: translateY(1px) rotate(3deg);
+  }
+  85% {
+    transform: translateY(-3px) rotate(-1deg);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
