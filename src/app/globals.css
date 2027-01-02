@@ -569,11 +569,41 @@
 .hero-slide:not([data-seen]) {
   display: none;
 }
+/* the new watch comes in from the right out of a blur; the one leaving turns away to the left */
 .hero-slide[data-active="false"] .hero-slide-img {
-  transform: translateX(4%) scale(0.94) rotate(4deg);
+  transform: translateX(9%) scale(0.9) rotate(7deg);
+  filter: blur(10px);
+}
+.hero-slide[data-leaving] .hero-slide-img {
+  transform: translateX(-9%) scale(0.9) rotate(-7deg);
 }
 .hero-slide-img {
-  transition: transform 1.2s var(--ease-out-expo);
+  /* on computers it also leans towards the mouse (--px/--py from HeroSlider) */
+  translate: calc(var(--px, 0) * 10px) calc(var(--py, 0) * 6px);
+  transition:
+    transform 1s var(--ease-out-expo),
+    filter 0.7s var(--ease-out-soft),
+    translate 0.6s var(--ease-out-soft);
+}
+/* the active dot fills up until the next slide; it pauses with the slider */
+.hero-dot-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--color-gold);
+  transform-origin: left;
+  animation: hero-dot-fill linear both;
+}
+.hero-slider[data-paused] .hero-dot-fill {
+  animation-play-state: paused;
+}
+@keyframes hero-dot-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
 }
 
 /*
